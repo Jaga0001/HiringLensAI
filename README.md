@@ -1,63 +1,56 @@
 # HiringLens AI
 
-HiringLens AI turns an unclear hiring request into a recruiter-ready plan. It checks the brief first, gives the recruiter a chance to resolve gaps, and produces a six-section report that preserves the hiring team's evidence and uncertainty.
+HiringLens AI turns an incomplete or contradictory hiring brief into a structured, recruiter-ready hiring plan. It checks the brief for gaps, conflicts, and fairness issues first, lets the recruiter resolve clarifications and assumptions, and then generates a six-section report with grounded evidence, sourcing queries, an interview roadmap, and compensation guidance.
 
-This repository implements Assignment 1 of the Thinkbridge **AI Hiring Intelligence Challenge** for the AI Native Product Engineer – Generalist assessment.
-
-## What recruiters can do
-
-- Analyze a vague, contradictory or detailed hiring brief in one field.
-- Review exact input excerpts, readiness, priorities and hiring risks.
-- Review one clarification at a time. Pick a suggested answer, choose **Other** to type an alternative, or skip the question. Then review assumptions and edit, accept or reject them.
-- Review the executive summary, numbered interview rounds, role, candidate targets, Boolean sourcing queries, evaluation scorecard and compensation guidance.
-- Live reports include sourced duties and skills when the European Commission’s ESCO catalog returns a close occupation match. The catalog receives a generic occupation title. Employer-specific details still come from the brief and clarifications. [ESCO web-service API](https://esco.ec.europa.eu/en/use-esco/use-esco-services-api/esco-web-service-api)
-- Inspect the basis for recommendations, copy search queries, and export Executive PDF, Complete JSON, or Detailed Markdown.
-- Run an explicitly labeled offline demo with synthetic fixtures or configure live inference.
-
-## Stack and architecture
-
-React, TypeScript, Vite, Tailwind CSS, local shadcn/ui components, Lucide, React Hook Form and Zod. Python 3.11+, FastAPI, Pydantic v2, HTTPX, python-dotenv and Pytest-compatible tests. Playwright covers the browser workflow against the demo API.
+## How the workflow works
 
 ```mermaid
 flowchart LR
-    UI["React workspace"]
-    API["FastAPI REST"]
-    A["1. Validate hiring brief"]
-    C["2. Refine with recruiter input"]
-    R["3. Generate report"]
-    V["Validation and provenance"]
-    E["JSON / Markdown export"]
-    P["Provider adapter"]
-    L["SystemOne or generative chat"]
-    D["Offline synthetic fixtures"]
-    UI <--> API
-    API --> A --> C --> R --> V --> E
-    A --> P
-    R --> P
-    P --> L
-    A -. demo .-> D
-    R -. demo .-> D
+    UI["React workspace"] -->|"1. POST /api/v1/hiring/analyze"| Analyze["Requirement health check"]
+    Analyze -->|"Readiness, issues, questions, HMAC token"| Clarify["2. Recruiter clarifications & assumptions"]
+    Clarify -->|"3. POST /api/v1/hiring/generate-report"| Generate["Report generator + validation"]
+    Generate -->|"Live mode"| Market["ESCO + JSearch + Tavily"]
+    Generate -->|"4. Validated envelope"| Export["Web dashboard, PDF, JSON, Markdown"]
 ```
 
-## Run with Docker
+1. **Analyze the brief (`POST /api/v1/hiring/analyze`):** Evaluates the hiring request (and optional location, employment type, budget, and business context) to extract known facts, surface missing context or contradictions, flag fairness/prompt-injection issues, and produce 0 or 3–6 targeted clarification questions plus suggested assumptions.
+2. **Clarify & confirm:** Recruiters answer or skip questions and accept, edit, or reject AI assumptions. Downstream edits automatically invalidate stale analyses/reports.
+3. **Generate the report (`POST /api/v1/hiring/generate-report`):** Verifies the signed `analysis_token`, resolves any structured or clarified planning budget, optionally enriches with live market intelligence (ESCO occupation data, JSearch postings/salary estimates, Tavily research), and validates a six-section report:
+   - **A. Requirement Health Check**
+   - **B. Recommended Role Definition** (including 30/60/90-day milestones)
+   - **C. Candidate Target** (ideal vs. minimum viable profiles, adjacent titles, transferable skills)
+   - **D. Discovery and Sourcing Plan** (LinkedIn, General Boolean, and Job-board search strings)
+   - **E. Selection and Evaluation Plan** (5-dimension scorecard with fixed `30/25/20/15/10` weights, knockouts, work sample, interview roadmap)
+   - **F. Compensation View** (user planning budget vs. observed employer pay cohorts when available)
+4. **Export:** Revalidates the report via `POST /api/v1/hiring/export` for JSON or Markdown downloads, or renders an Executive / Detailed A4 PDF in the browser.
 
-With Docker running and Docker Compose 2.24 or newer installed, run this from the project root:
+## Tech stack
+
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Radix Dialog, Lucide icons, Recharts, `@react-pdf/renderer`, and `pdf-lib`.
+- **Backend:** Python 3.11+ (3.12 in Docker), FastAPI, Pydantic v2, HTTPX, and `python-dotenv`.
+- **Modes:** Offline **Demo mode** (deterministic rules and fixtures, no external calls) and **Live mode** (Microsoft SystemOne Decision API or OpenAI-compatible Chat Completions).
+
+## Quick start with Docker
+
+Requires Docker and Docker Compose 2.24+:
 
 ```sh
 docker compose up --build
 ```
 
-Open [http://localhost:8080](http://localhost:8080). The first build downloads base images and dependencies. Compose starts in **demo mode** when `backend/.env` is absent. The frontend serves the production build and proxies `/api` to FastAPI over the Compose network.
+- Opens at [http://localhost:8080](http://localhost:8080) (override port with `HIRINGLENS_PORT`).
+- Starts in **demo mode** if `backend/.env` is not present.
+- Nginx serves `frontend/dist` and proxies `/api/` to FastAPI (`backend:8000`).
 
-For live inference, copy `backend/.env.example` to `backend/.env`, set `DEMO_MODE=false`, and fill in the backend provider settings below. Run the same command to apply the configuration. Compose passes that file to FastAPI at runtime. The Docker build contexts exclude environment files.
+For live inference with Docker, copy `backend/.env.example` to `backend/.env`, set `DEMO_MODE=false` and your provider credentials, then run `docker compose up --build`.
 
-Stop the stack with `docker compose down`. To choose a different local port, set `HIRINGLENS_PORT` in your shell before starting.
+## Local development (without Docker)
 
-## Start in demo mode without Docker
+Prerequisites: **Python 3.11+** and **Node.js 22.12+**. Run the backend and frontend in separate terminals.
 
-Prerequisites are Python 3.11 or newer and Node.js 22.12 or newer. Use two terminals from the project root. The frontend proxies `/api` to `http://127.0.0.1:8000`.
+### 1. Backend (demo mode)
 
-### Windows PowerShell · backend
+**Windows PowerShell:**
 
 ```powershell
 cd backend
@@ -68,9 +61,7 @@ $env:DEMO_MODE = 'true'
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-If your Windows Python installation uses the `python` command without the launcher, use `python -m venv .venv` in the first step.
-
-### macOS and Linux · backend
+**macOS / Linux:**
 
 ```sh
 cd backend
@@ -80,7 +71,7 @@ cp .env.example .env
 DEMO_MODE=true .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-### Windows, macOS and Linux · frontend
+### 2. Frontend
 
 ```sh
 cd frontend
@@ -88,134 +79,167 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`, select **Vague request**, and run the analysis. Exercise both report generation options. **Demo mode** and **Synthetic fixtures** are visible in the navigation. To build, run `npm run build`; for local built-asset preview, run `npm run preview` while the backend is running. A deployment should serve the build and reverse-proxy `/api` to FastAPI under the same origin.
+Open `http://localhost:5173`. Vite proxies `/api` requests to `http://127.0.0.1:8000` by default.
 
-## Configure live inference
+## Configuration
 
-1. Copy the values from `backend/.env.example` into `backend/.env`. Set the API key on the backend only.
-2. Set `LLM_MODEL` to the actual deployment name from the provider.
-3. Set `DEMO_MODE=false` and remove any existing `DEMO_MODE=true` shell override. Restart FastAPI.
-4. Verify the local `/api/health` configuration status, then run the opt-in smoke test below. A healthy configuration does not certify access to the deployment.
+Copy `backend/.env.example` to `backend/.env` and set `DEMO_MODE=false` for live inference.
 
-| Variable | Purpose |
-| --- | --- |
-| `LLM_API_KEY` | Backend-only deployment credential |
-| `LLM_ENDPOINT` | Exact complete endpoint. The example uses the employer URL. |
-| `LLM_MODEL` | Deployment name, as supplied by the provider |
-| `LLM_PROVIDER` | `systemone` by default, or `chat` for a verified generative deployment |
-| `LLM_AUTH` | Chat authentication as `api-key` or `bearer`. SystemOne uses `api-key`. |
-| `LLM_RESPONSE_FORMAT` | For chat, `json_object`, `json_schema` or `prompt`, depending on deployment support |
-| `LLM_TIMEOUT_SECONDS` | Per-attempt timeout, default 90 seconds |
-| `LLM_MAX_RETRIES` | Bounded transient retries, default 2 |
-| `DEMO_MODE` | Explicit offline synthetic mode |
-| `CORS_ORIGINS` | Comma-separated allowed browser origins for cross-origin deployments |
-| `ANALYSIS_SIGNING_KEY` | Optional shared secret for analysis integrity across backend workers. Defaults to a random per-process key. |
-| `API_PROXY_TARGET` | Optional Vite-side API proxy override. The browser still uses relative `/api` routes. |
+### Backend environment variables
 
-### Groq · GPT-OSS 20B
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DEMO_MODE` | `false` (`true` in Docker without `.env`) | Use deterministic synthetic fixtures instead of calling external LLM/market APIs |
+| `LLM_PROVIDER` | `systemone` | `systemone` (Microsoft Decision endpoint) or `chat` (Chat Completions) |
+| `LLM_API_KEY` | `""` | Provider API key (backend only) |
+| `LLM_ENDPOINT` | Azure SystemOne URL | Complete HTTPS endpoint URL for the configured provider |
+| `LLM_MODEL` | `""` | Model or deployment name |
+| `LLM_AUTH` | `api-key` | Chat auth header mode: `api-key` or `bearer` (`systemone` always uses `api-key`) |
+| `LLM_RESPONSE_FORMAT` | `json_object` | Chat response format: `json_object`, `json_schema`, or `prompt` |
+| `LLM_TIMEOUT_SECONDS` | `90` | Per-attempt HTTP timeout (`0.1`–`300`) |
+| `LLM_MAX_RETRIES` | `2` | Bounded retries for transient errors/rate limits (`0`–`4`) |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed browser origins |
+| `ANALYSIS_SIGNING_KEY` | Random per-process secret | Shared HMAC-SHA256 key for `analysis_token` (required for multi-worker deployments) |
+| `JSEARCH_API_KEY` | `""` | Optional OpenWeb Ninja JSearch API key for job postings and salary estimates |
+| `JSEARCH_RAPIDAPI_KEY` | `""` | Optional RapidAPI JSearch key (used if `JSEARCH_API_KEY` is unset) |
+| `TAVILY_API_KEY` | `""` | Optional Tavily API key for allowlisted labor market, interview, and salary research |
 
-In `backend/.env`, set the existing values below. Use a Groq API key for `LLM_API_KEY`.
+### Frontend / Compose environment variables
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HIRINGLENS_PORT` | `8080` | Host port exposed by `compose.yaml` |
+| `API_PROXY_TARGET` | `http://127.0.0.1:8000` | Vite dev/preview proxy target for `/api` |
+| `PYTHON_EXECUTABLE` | `python` | Python binary path used by Playwright's backend `webServer` |
+| `PLAYWRIGHT_CHROMIUM_CHANNEL` | Browser default | Optional Chromium channel override for Playwright |
+
+### Provider examples
+
+**Groq (`openai/gpt-oss-20b`):**
 
 ```dotenv
-LLM_API_KEY=your-groq-key
+DEMO_MODE=false
+LLM_PROVIDER=chat
 LLM_ENDPOINT=https://api.groq.com/openai/v1/chat/completions
 LLM_MODEL=openai/gpt-oss-20b
-LLM_PROVIDER=chat
 LLM_AUTH=bearer
 LLM_RESPONSE_FORMAT=json_object
-DEMO_MODE=false
+LLM_API_KEY=your-groq-key
 ```
 
-Run `docker compose up --build -d`, or restart FastAPI for a direct install. GPT-OSS 20B returns short decisions for the health check and classifies the confirmed scope for the report. The backend assembles the questions and composes all six report sections from role templates and recorded evidence. For Groq GPT-OSS 20B and 120B, the app requests a strict response schema in the existing structured output modes. If Groq explicitly rejects the schema, the app retries in JSON Object Mode. Local validation checks evidence, questions, and report consistency. [Groq GPT-OSS 20B model card](https://console.groq.com/docs/model/openai/gpt-oss-20b) · [Groq API reference](https://console.groq.com/docs/api-reference)
+> Note: For `openai/gpt-oss-20b` on Groq, the backend uses compact signal extraction and composes report prose from validated role templates and user evidence, with optional LLM interview roadmap generation. On Groq `gpt-oss-20b` / `gpt-oss-120b`, strict `json_schema` is tried first with fallback to `json_object` if rejected.
 
-### OpenRouter · NVIDIA Nemotron 3 Ultra
-
-Use the existing keys in `backend/.env`. Replace the credential with your OpenRouter API key and keep any other settings you already use.
+**OpenRouter (`nvidia/nemotron-3-ultra-550b-a55b`):**
 
 ```dotenv
-LLM_API_KEY=your-openrouter-key
+DEMO_MODE=false
+LLM_PROVIDER=chat
 LLM_ENDPOINT=https://openrouter.ai/api/v1/chat/completions
 LLM_MODEL=nvidia/nemotron-3-ultra-550b-a55b
-LLM_PROVIDER=chat
 LLM_AUTH=bearer
 LLM_RESPONSE_FORMAT=json_object
-DEMO_MODE=false
+LLM_API_KEY=your-openrouter-key
 ```
 
-Apply the settings with `docker compose up --build -d`, or restart FastAPI if you run it directly. Check `/api/health` for live mode and the selected model. The app asks OpenRouter to route JSON requests to providers that support the requested format. If OpenRouter explicitly rejects the format, a bounded retry requests JSON in the prompt. Responses are validated locally in both cases. An HTTP 402 means you should check account credits and the API key spending limit. This model ID uses paid inference. [OpenRouter model and pricing](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b) · [Provider routing](https://openrouter.ai/docs/guides/routing/provider-selection)
+### Live market & occupation research
 
-### Employer endpoint and model choice
+In live mode (`DEMO_MODE=false`), report generation automatically runs:
+- **ESCO occupation lookup:** Queries the public European Commission ESCO API (`ec.europa.eu/esco/api`) with a generic occupation title (no API key required).
+- **JSearch & Tavily (if configured):** Fetches comparable job postings, provider salary estimates, and allowlisted web research (government/labor stats and official company career pages). Identical queries are cached in-memory for 15 minutes per process.
+- **Pay cohort rule:** Observed market salary ranges are computed only when at least **5 comparable, dated, full-time disclosures** from at least **3 distinct employers** share the same city, seniority band, currency, and pay basis (`base` or `total`).
 
-The supplied path is `/providers/microsoft/v1/systemone`. Microsoft documents a POST to that exact route with `model` set to a deployment name, backend `api-key` authentication, a `state` object and named typed `questions`. The adapter reads `answers.<question>.noul`. It never derives a chat URL from that endpoint. The protocol supports bounded decisions and does not author free-form reports. [Microsoft Foundry SystemOne documentation](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision)
+## Guardrails & trust boundaries
 
-Microsoft Decision is appropriate for bounded questions about gaps, contradictions, and broad role scope. On this path the backend composes the six sections from structured decisions, role templates and the recruiter’s evidence. The second inference uses the amended brief to choose the report direction. The exact Thinkbridge deployment name and key were absent at implementation time, and this environment could not connect to that host. The native contract and two-stage integration were exercised with HTTPX mocks. Live employer inference remains pending.
+- **Fairness blocking:** Regex rules (`FAIRNESS`) and model fairness signals detect discriminatory screening criteria (age, gender, caste/religion/race/marital status, photo, nationality, disability/parental status), mark readiness as `blocked`, and reject report generation with HTTP `422`.
+- **Prompt-injection isolation:** System prompts treat all user inputs and fetched web excerpts as untrusted data; inputs are sent in a separate `user` message and injection-like phrases are flagged as `risky_assumption`.
+- **Grounded evidence & anti-fabrication:** Every quoted `EvidenceReference` must match an exact contiguous substring of the original request, clarification answer, or accepted assumption. Report validation blocks fabricated numeric salary figures, ungrounded URLs, invented market demand percentages, candidate-discovery claims, invalid Boolean syntax, and scorecard criteria that do not map to `role` fields.
+- **Tamper & privacy controls:** `/api/v1/hiring/analyze` signs the request and health check with HMAC-SHA256 (`analysis_token`); `/api/v1/hiring/export` revalidates the full envelope before exporting. All `/api` responses set `Cache-Control: no-store`, unhandled errors are sanitized, and `httpx` logging is capped at `WARNING`.
 
-For a verified chat deployment with reliable instruction following and structured JSON, the configurable chat adapter can generate bespoke content beyond the starter role families. Provide its full URL, deployment, authentication and supported response format. Each response is Pydantic-validated regardless of provider-side support. No independent generative deployment was supplied or benchmarked. [Microsoft Foundry Chat Completions quickstart](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/chatgpt-quickstart)
+## API endpoints
 
-## Workflow and API
-
-| Method and path | Result |
+| Method & Path | Description |
 | --- | --- |
-| `GET /api/health` | Mode, provider, selected deployment and local configuration status |
-| `GET /api/v1/examples` | Three sample briefs |
-| `POST /api/v1/hiring/analyze` | Typed issues, known facts, readiness, questions, suggested assumptions and signed analysis token |
-| `POST /api/v1/hiring/generate-report` | Validated report envelope containing the original brief, answer and assumption decisions, model and generation time |
-| `POST /api/v1/hiring/export` | Validated JSON or Markdown attachment |
+| `GET /api/health` | Runtime mode (`demo` / `live`), provider, model label, and config error status |
+| `GET /api/v1/examples` | Three sample hiring briefs (`vague`, `contradictory`, `detailed`) |
+| `POST /api/v1/hiring/analyze` | Stage 1 requirement health check and signed `analysis_token` |
+| `POST /api/v1/hiring/generate-report` | Stage 2 six-section report envelope, budget resolution, and market/ESCO research |
+| `POST /api/v1/hiring/export` | Revalidates and downloads the report as `json` or `markdown` |
 
-Interactive OpenAPI is served at `http://127.0.0.1:8000/docs`. Executive PDF revalidates the report through the JSON export endpoint, then renders it in a dedicated A4 template. Reports that exceed two A4 pages after compact layout use a detailed, paginated PDF. Complete JSON and Detailed Markdown remain available for the full assessment and evidence. Browser printing continues to expand the report's evidence panels. The interface invalidates affected downstream results when the brief or the clarification decisions change. Changes to the brief invalidate the server-side analysis signature too.
+Interactive OpenAPI docs are available at `http://127.0.0.1:8000/docs` when the backend is running.
 
-## Trust boundaries
+## Tests & utilities
 
-- System instructions and recruiter input travel separately. The backend has no model-controlled tools or command execution. Chat failures receive one schema-repair request with bounded validation feedback. Transport failures are handled separately and never swap modes.
-- Evidence references identify an input field, a clarification ID or an accepted assumption ID. The server checks quoted text against that source. External citations are unsupported without external source data. Qualitative confidence conveys uncertainty.
-- The evaluation scorecard enforces five fixed weights and role mappings. Sourcing queries are checked for grouping, operators and completeness. Search is strategy only.
-- The server can reproduce a structured budget supplied through the API as an **unverified planning budget**. Without a structured budget or comparable market data, it gives an unavailable range, data needed and factors affecting compensation.
-- Potentially discriminatory criteria trigger review. Known patterns are checked again before report generation. Pattern checks and model flags can miss cases, so human review is required. Use sample or consented briefs. Live mode sends the brief and clarification data to the configured provider. The product does not persist workflow state or log request bodies.
-
-## Tests and submission material
-
-Run backend tests from `backend` using the virtual environment Python.
+**Backend tests** (run from `backend/`):
 
 ```sh
-python -m pytest -q
 python -m unittest discover -s tests -v
+# or
+python -m pytest -q
 ```
 
-Run the browser tests from `frontend`. Set `PYTHON_EXECUTABLE` to the absolute path of the backend virtual environment Python if it is not already active.
+**Opt-in live provider smoke test** (requires `DEMO_MODE=false` and valid keys in `backend/.env`):
+
+```sh
+RUN_LIVE_LLM_TESTS=1 python -m pytest tests/test_live.py -q
+```
+
+**Frontend tests & build** (run from `frontend/`):
 
 ```sh
 npm run test:state
+npm run build
+# On restricted Windows environments, if Vite config loading fails:
+npm run build -- --configLoader runner
+```
+
+**Browser E2E tests** (run from `frontend/`):
+
+```sh
 npx playwright install chromium
 npm test
 ```
 
-Opt into a provider smoke test with valid backend configuration.
-
-```powershell
-$env:RUN_LIVE_LLM_TESTS = '1'
-.\.venv\Scripts\python.exe -m pytest tests/test_live.py -q
-```
+**Regenerate demo fixtures** (run from `backend/`):
 
 ```sh
-RUN_LIVE_LLM_TESTS=1 .venv/bin/python -m pytest tests/test_live.py -q
+python scripts/record_demo.py
 ```
 
-- [Architecture](ARCHITECTURE.md)
-- [Ten-minute demo and interview preparation](DEMO_SCRIPT.md)
-- [Test results](TEST_RESULTS.md)
-- [Thinkbridge coverage](ASSESSMENT_REQUIREMENTS.md)
-- [Sample requests](backend/app/fixtures/sample_requests.json) and [retained demo output](examples/)
+## Project structure
 
-## Limitations and follow-up
+```text
+├── backend/
+│   ├── app/
+│   │   ├── api/routes.py               # FastAPI endpoints & HMAC token signing
+│   │   ├── config.py                   # Env settings, notices, disclaimers
+│   │   ├── fixtures/                   # Sample briefs, health rules, role templates
+│   │   ├── prompts/                    # System prompts & signal predicates
+│   │   ├── schemas/                    # Strict Pydantic v2 contracts
+│   │   ├── services/                   # Analyzer, LLM client, market, budget, validation, export
+│   │   └── utils/                      # Typed errors and sanitized logging
+│   ├── scripts/record_demo.py          # Generates JSON snapshots in examples/
+│   └── tests/                          # Workflow, market, and opt-in live tests
+├── frontend/
+│   ├── src/
+│   │   ├── components/                 # Shared UI primitives, evidence drawers, feedback
+│   │   ├── features/
+│   │   │   ├── hiring-request/         # Brief entry form & optional context chips
+│   │   │   ├── health-check/           # Readiness & issue summary view
+│   │   │   ├── clarification/          # Guided Q&A, assumption review, conflict checks
+│   │   │   └── hiring-report/          # 6-section dashboard, charts, roadmap, PDF export
+│   │   ├── pages/workspace.tsx         # Top-level workflow shell & abort handling
+│   │   └── services/api.ts             # Typed REST client
+│   ├── tests/                          # Playwright E2E and PDF verification specs
+│   └── workflow-tests/                 # Node unit tests for workflow state & review utils
+├── examples/                           # Recorded demo API outputs
+├── ARCHITECTURE.md                     # Detailed lifecycle and integrity notes
+├── ASSESSMENT_REQUIREMENTS.md          # Challenge requirements traceability
+└── TEST_RESULTS.md                     # Recorded verification log
+```
 
-The native SystemOne path uses a small library of role patterns. Complex briefs and specialized occupations benefit from the configurable generative path and human review. Boolean search support varies across job boards. The app has no candidate or market-data feed and its workflow resets when the browser page reloads. The fairness checks and verbatim evidence validation do not establish that every inference is correct.
+## Known limitations
 
-A next iteration would benchmark both provider paths on a labeled set of diverse hiring briefs and add sourced compensation ingestion with dated, comparable benchmarks. See the test results for run status and the screenshot availability.
-
-### Automatic report research
-
-Research runs during report generation and appears in Role Definition, Sourcing, Selection, and Compensation. Set `JSEARCH_API_KEY` for OpenWeb Ninja direct access, or `JSEARCH_RAPIDAPI_KEY` for the RapidAPI JSearch subscription. Set `TAVILY_API_KEY` for published research. Keep the keys in `backend/.env` and recreate the backend container after a change. [JSearch search and salary reference](https://github.com/OpenWeb-Ninja/openwebninja-skills/blob/main/openwebninja/apis/jsearch/README.md) · [Tavily Search reference](https://docs.tavily.com/documentation/api-reference/endpoint/search)
-
-After validation, the backend looks up comparable postings and salary estimates for a confirmed city and country. Tavily searches for occupation, interview, and published compensation research using the available scope. Identical queries share a 15-minute cache within a backend process. Demo mode does not call external market APIs.
-
-The observed pay range uses annualized posting midpoints from at least five comparable full-time postings across three employers in the same city, seniority band, currency, and pay basis. A budget below or above that observed range gets a warning when its currency and pay basis match. Provider estimates and salary studies provide separate context. Missing or insufficient evidence is labeled in the report.
+- **In-memory session:** The frontend stores workflow state in React state only; reloading the browser resets the session.
+- **Single-process defaults:** Without `ANALYSIS_SIGNING_KEY` set, `analysis_token` validation fails (`409 stale_analysis`) across multiple backend workers, and `MarketQueryCache` is per-process.
+- **Template vs. generative paths:** `DEMO_MODE`, `systemone`, and Groq `openai/gpt-oss-20b` compose report copy from role templates and user evidence rather than open-ended prose.
+- **Human review required:** Automated fairness checks and quote matching do not replace human recruiter and legal/HR review.

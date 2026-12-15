@@ -1,4 +1,5 @@
 import json
+import os
 import unittest
 from contextlib import asynccontextmanager
 from copy import deepcopy
@@ -114,6 +115,15 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result["health_check"]["readiness"], "blocked")
             self.assertEqual(result["health_check"]["issues"][0]["category"], "fairness")
             response = await http.post(API + "generate-report", json=submission(result, hiring))
+            self.assertEqual(response.json()["error"]["code"], "fairness_review")
+
+    async def test_fairness_blocks_discriminatory_answer_sharing_assumption_id(self):
+        async with session() as http:
+            request = submission(await analyze(http))
+            answer = next(item for item in request["answers"] if item["question_id"] == "hiring_constraints")
+            answer.update(status="answered", answer="Chennai only, female candidates only.")
+            response = await http.post(API + "generate-report", json=request)
+            self.assertEqual(response.status_code, 422)
             self.assertEqual(response.json()["error"]["code"], "fairness_review")
 
     async def test_prompt_injection_is_data_in_separate_user_message(self):
@@ -536,6 +546,14 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             request = submission(analysis, EXAMPLES["detailed"])
             response = await http.post(API + "generate-report", json=request)
             self.assertEqual(response.status_code, 409)
+
+    def test_multi_worker_requires_analysis_signing_key(self):
+        with patch.dict(os.environ, {"WEB_CONCURRENCY": "2"}, clear=False):
+            os.environ.pop("ANALYSIS_SIGNING_KEY", None)
+            with self.assertRaises(RuntimeError):
+                create_app(Settings(demo=True))
+            os.environ["ANALYSIS_SIGNING_KEY"] = "shared-test-secret"
+            self.assertEqual(create_app(Settings(demo=True)).state.analysis_secret, b"shared-test-secret")
 
     async def test_required_answers_enforced(self):
         async with session() as http:

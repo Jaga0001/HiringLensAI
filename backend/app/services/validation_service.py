@@ -92,9 +92,11 @@ def validate_submission(data: GenerateRequest):
     answered = {a.question_id for a in data.answers if a.answer}
     if data.intent == "clarifications" and any(q.required and q.id not in answered for q in data.health_check.questions):
         raise AppError(422, "required_clarifications", "Some required clarifications are unanswered.", "Answer required questions or proceed with explicit assumptions.")
-    fields = input_fields(data.hiring_request)
-    fields.update({a.question_id: a.answer for a in data.answers if a.answer})
-    fields.update({a.id: a.statement for a in data.assumptions if a.status != "rejected"})
+    fields = {
+        **input_fields(data.hiring_request),
+        **{f"answer:{a.question_id}": a.answer for a in data.answers if a.answer},
+        **{f"assumption:{a.id}": a.statement for a in data.assumptions if a.status != "rejected"},
+    }
     if any(fairness_hits(fields)) or any(issue.category == "fairness" for issue in data.health_check.issues):
         raise AppError(422, "fairness_review", "The brief contains a potentially discriminatory criterion.", "Remove the criterion and analyze the brief again. Use a job-relevant capability or have HR review any legal eligibility requirement.")
 

@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 
 from ..schemas.market import MarketEvidence, MarketScope
 from .evidence_validation_service import clean_text, contains_phrase, evidence_id, provider_date, source_url, url_identity, words
-from .salary_analysis_service import normalize_salary, posting_salary
+from .salary_analysis_service import employment_types, normalize_salary, posting_salary
 from .skill_frequency_service import extract_skills
 
 EMPLOYMENT_TYPES = {"Full-time": "FULLTIME", "Part-time": "PARTTIME", "Contract": "CONTRACTOR"}
@@ -59,10 +59,7 @@ def comparable_postings(rows: list, scope: MarketScope, employment: str | None, 
         country = clean_text(row.get("job_country"), 4).upper()
         country = "GB" if country == "UK" else country
         level = seniority(title)
-        types = row.get("job_employment_types")
-        if not isinstance(types, list) or not types:
-            types = [row.get("job_employment_type")]
-        types = {value.strip().upper() for value in types if isinstance(value, str) and value.strip()}
+        types = employment_types(row)
         employment_type = EMPLOYMENT_LABELS.get(next(iter(types))) if len(types) == 1 else None
         if not title or not description or not role_matches(scope, title) or country != scope.country:
             continue

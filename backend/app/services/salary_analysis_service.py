@@ -42,6 +42,13 @@ def normalize_salary(minimum, maximum, period, currency, *, middle=None, full_ti
                         sample_size=sample_size if type(sample_size) is int and sample_size > 0 else None, pay_basis=basis)
 
 
+def employment_types(row: dict) -> set[str]:
+    raw = row.get("job_employment_types")
+    if not isinstance(raw, list) or not raw:
+        raw = [row.get("job_employment_type")]
+    return {value.strip().upper() for value in raw if isinstance(value, str) and value.strip()}
+
+
 def posting_salary(row: dict) -> AnnualSalary | None:
     raw_display = row.get("job_salary_string")
     display = raw_display.upper() if isinstance(raw_display, str) else ""
@@ -63,9 +70,8 @@ def posting_salary(row: dict) -> AnnualSalary | None:
         return None
     country = str(row.get("job_country") or "").upper()
     currency = next(iter(explicit), DOLLAR_CURRENCY.get(country) if "$" in display else None)
-    types = row.get("job_employment_types") or [row.get("job_employment_type")]
     return normalize_salary(row.get("job_min_salary"), row.get("job_max_salary"), row.get("job_salary_period"), currency,
-                            full_time=isinstance(types, list) and types == ["FULLTIME"], basis=basis)
+                            full_time=employment_types(row) == {"FULLTIME"}, basis=basis)
 
 
 def observed_ranges(postings: list[MarketEvidence], scope: MarketScope, employment: str | None, *, dated=False):

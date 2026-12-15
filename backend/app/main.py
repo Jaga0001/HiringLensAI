@@ -31,7 +31,10 @@ def create_app(settings: Settings | None = None, transport=None):
 
     app = FastAPI(title="HiringLens AI", version="1.0.0", lifespan=lifespan)
     app.state.settings = settings
-    configured_secret = os.environ.get("ANALYSIS_SIGNING_KEY")
+    configured_secret = os.environ.get("ANALYSIS_SIGNING_KEY", "").strip()
+    workers = os.environ.get("WEB_CONCURRENCY", "")
+    if not configured_secret and workers.isdigit() and int(workers) > 1:
+        raise RuntimeError("ANALYSIS_SIGNING_KEY is required when running multiple workers (WEB_CONCURRENCY > 1).")
     app.state.analysis_secret = configured_secret.encode() if configured_secret else secrets.token_bytes(32)
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors), allow_methods=["GET", "POST"],
                        allow_headers=["Content-Type"])

@@ -36,7 +36,7 @@ export function workflowReducer(state: WorkflowState, action: Action): WorkflowS
     case "answered":
       return {
         ...state, report: undefined, answers: state.answers.map(answer => answer.question_id === action.id
-          ? { ...answer, status: action.value.trim() ? "answered" : "unanswered", answer: action.value || null }
+          ? { ...answer, status: action.value.trim() ? "answered" : "unanswered", answer: action.value.trim() ? action.value : null }
           : answer),
       };
     case "assumption-edited":

@@ -34,6 +34,9 @@ test("editing a clarification invalidates the report and retains the associated 
   const cleared = workflowReducer(answered, { type: "answered", id, value: "" });
   assert.equal(cleared.answers[0].status, "unanswered");
   assert.equal(cleared.answers[0].answer, null);
+  const spacesOnly = workflowReducer(answered, { type: "answered", id, value: "   " });
+  assert.equal(spacesOnly.answers[0].status, "unanswered");
+  assert.equal(spacesOnly.answers[0].answer, null);
 });
 
 test("assumption changes invalidate the report while preserving answers", () => {

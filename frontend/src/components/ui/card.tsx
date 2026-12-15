@@ -1,8 +1,8 @@
 import type { ComponentProps } from "react";
 import { cn } from "../../utils/cn";
 
-export function Card({ className, ...props }: ComponentProps<"section">) {
-  return <section data-slot="card" className={cn("dashboard-card min-w-0", className)} {...props} />;
+export function Card({ className, variant = "dashboard", ...props }: ComponentProps<"section"> & { variant?: "dashboard" | "panel" }) {
+  return <section data-slot="card" className={cn(variant === "panel" ? "card" : "dashboard-card min-w-0", className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: ComponentProps<"header">) {

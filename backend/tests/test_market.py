@@ -117,6 +117,13 @@ class MarketValidationTests(unittest.TestCase):
         self.assertTrue(all(item.employment_type is None and item.salary is not None for item in matched))
         self.assertEqual(observed_ranges(matched, SCOPE, "Full-time"), (0, []))
 
+    def test_hourly_full_time_salary_uses_normalized_employment_types(self):
+        row = posting(1, job_employment_types=[" fulltime ", "FULLTIME"], job_min_salary=55, job_max_salary=65,
+                      job_salary_string="USD per hour", job_salary_period="HOUR")
+        matched = comparable_postings([row], SCOPE, "Full-time", NOW)
+        self.assertEqual(matched[0].employment_type, "Full-time")
+        self.assertEqual(matched[0].salary.maximum, 135200)
+
     def test_invalid_citations_and_unsafe_sources_are_rejected(self):
         matched = comparable_postings([posting(job_min_salary=None, job_apply_link="javascript:alert(1)")], SCOPE, "Full-time", NOW)
         self.assertIsNone(matched[0].source_url)

@@ -2,7 +2,8 @@ import { ArrowLeft, ArrowRight, ChevronDown, Copy } from "lucide-react";
 import { useState } from "react";
 import { EvidenceSnippet } from "../../components/evidence";
 import { Button } from "../../components/ui/button";
-import { Badge, Card, Textarea } from "../../components/ui/primitives";
+import { Card } from "../../components/ui/card";
+import { Badge, Textarea } from "../../components/ui/primitives";
 import type { Priority, RequirementHealth } from "../../types/hiring";
 
 const priorityOrder: Record<Priority, number> = { critical: 0, high: 1, medium: 2, low: 3 };
@@ -37,7 +38,7 @@ export function HealthPanel({ health, back, next }: { health: RequirementHealth;
     }
   }
 
-  return <Card className="health-panel">
+  return <Card variant="panel" className="health-panel">
     <h1 tabIndex={-1}>Requirement health check</h1>
     <div className="card-body stack">
       <div>
