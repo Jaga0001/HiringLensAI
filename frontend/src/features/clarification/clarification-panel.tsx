@@ -298,7 +298,7 @@ export function ClarificationPanel({
 
   const impactMessage =
     requiredOpen
-      ? "Required clarifications are unanswered or incomplete. Complete them to enable Generate Hiring Report, or continue with unresolved items marked open."
+      ? "Required clarifications are unanswered or incomplete. Complete them for a full report, or continue with unresolved items marked open."
       : incompleteCount > 0 || pendingAssumptionsCount > 0
         ? "Unresolved answers and unconfirmed assumptions stay flagged as open findings and provisional guidance in the report."
         : "All clarifications and assumptions are resolved. Ready to generate the report.";
@@ -613,19 +613,12 @@ export function ClarificationPanel({
           </div>
           <div className="review-footer-actions">
             <Button
-              variant="outline"
               className="review-action-btn"
               disabled={incompleteAssumption || busy}
-              onClick={() => generate("assumptions")}
+              onClick={() => generate(requiredOpen ? "assumptions" : "clarifications")}
             >
-              Continue with unresolved items
-            </Button>
-            <Button
-              className="review-action-btn"
-              disabled={requiredOpen || incompleteAssumption || busy}
-              onClick={() => generate("clarifications")}
-            >
-              Generate Hiring Report <ArrowRight size={16} aria-hidden="true" />
+              {requiredOpen ? "Continue with unresolved items" : "Generate Hiring Report"}{" "}
+              <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </div>
         </div>

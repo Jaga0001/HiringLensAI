@@ -124,7 +124,7 @@ test("editing the brief or a clarification invalidates the previous report", asy
   await start(page, "Vague hiring requirement");
   await page.getByRole("button", { name: "Review clarifications" }).click();
   await page.getByRole("button", { name: "Review answers", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Generate Hiring Report" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Generate Hiring Report" })).toHaveCount(0);
   await page.getByRole("button", { name: "Continue with unresolved items" }).click();
   await page.getByRole("button", { name: "View Requirement completeness details" }).click();
   await expect(page.getByRole("heading", { name: "Unanswered questions" })).toBeVisible();
