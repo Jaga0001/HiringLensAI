@@ -37,19 +37,24 @@ async function json<T>(path: string, body?: unknown, signal?: AbortSignal): Prom
   }
 }
 
+export function saveReportFile(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export const api = {
   status: () => json<HealthStatus>("/health"),
   examples: () => json<Example[]>("/v1/examples"),
   analyze: (input: HiringRequest, signal: AbortSignal) => json<Analysis>("/v1/hiring/analyze", input, signal),
   report: (input: GenerateInput, signal: AbortSignal) => json<ReportEnvelope>("/v1/hiring/generate-report", input, signal),
+  validatedExport: (report: ReportEnvelope) => json<ReportEnvelope>("/v1/hiring/export", { report, format: "json" }),
   export: async (report: ReportEnvelope, format: "json" | "markdown") => {
     const response = await request("/v1/hiring/export", { report, format });
-    const url = URL.createObjectURL(await response.blob());
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "hiringlens-report." + (format === "markdown" ? "md" : "json");
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveReportFile(await response.blob(), "hiringlens-report." + (format === "markdown" ? "md" : "json"));
   },
 };
 

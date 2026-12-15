@@ -1,6 +1,7 @@
 import math
 import re
 from collections import defaultdict
+from datetime import timedelta
 from statistics import median, quantiles
 
 from ..schemas.market import AnnualSalary, MarketEvidence, MarketScope, ObservedSalaryRange
@@ -17,7 +18,8 @@ def number(value) -> float | None:
     return None
 
 
-def normalize_salary(minimum, maximum, period, currency, *, middle=None, full_time=False, sample_size=None):
+def normalize_salary(minimum, maximum, period, currency, *, middle=None, full_time=False, sample_size=None,
+                     basis="unspecified"):
     if not isinstance(currency, str) or not isinstance(period, str):
         return None
     currency = currency.strip().upper()
@@ -37,14 +39,19 @@ def normalize_salary(minimum, maximum, period, currency, *, middle=None, full_ti
         return None
     return AnnualSalary(currency=currency, minimum=annual_minimum, maximum=round(high * factor, 2),
                         median=round(center * factor, 2) if center else None, source_period=period,
-                        sample_size=sample_size if type(sample_size) is int and sample_size > 0 else None)
+                        sample_size=sample_size if type(sample_size) is int and sample_size > 0 else None, pay_basis=basis)
 
 
 def posting_salary(row: dict) -> AnnualSalary | None:
     raw_display = row.get("job_salary_string")
     display = raw_display.upper() if isinstance(raw_display, str) else ""
-    if re.search(r"\b(?:estimate\w*|predicted|projected|OTE|commission|equity|bonus|total compensation)\b", display, re.I):
+    if re.search(r"\b(?:estimate\w*|predicted|projected|OTE|on-target earnings)\b", display, re.I):
         return None
+    base = bool(re.search(r"\bbase(?: pay| salary| compensation)?\b", display, re.I))
+    total = bool(re.search(r"\btotal (?:pay|compensation)\b", display, re.I))
+    if (base and total) or re.search(r"\b(?:commission|equity|bonus)\b", display, re.I):
+        return None
+    basis = "base" if base else "total" if total else "unspecified"
     explicit = {token for token in re.findall(r"\b[A-Z]{3}\b", display) if token in CURRENCIES}
     declared = row.get("job_salary_currency")
     if isinstance(declared, str) and declared.strip().upper() in CURRENCIES:
@@ -58,24 +65,28 @@ def posting_salary(row: dict) -> AnnualSalary | None:
     currency = next(iter(explicit), DOLLAR_CURRENCY.get(country) if "$" in display else None)
     types = row.get("job_employment_types") or [row.get("job_employment_type")]
     return normalize_salary(row.get("job_min_salary"), row.get("job_max_salary"), row.get("job_salary_period"), currency,
-                            full_time=isinstance(types, list) and types == ["FULLTIME"])
+                            full_time=isinstance(types, list) and types == ["FULLTIME"], basis=basis)
 
 
-def observed_ranges(postings: list[MarketEvidence], scope: MarketScope, employment: str | None):
+def observed_ranges(postings: list[MarketEvidence], scope: MarketScope, employment: str | None, *, dated=False):
     eligible = [p for p in postings if p.salary and p.seniority == scope.seniority and p.employer
                 and p.employment_type == "Full-time" and p.remote is not True]
+    if dated:
+        eligible = [p for p in eligible if p.salary.pay_basis != "unspecified"
+                    and p.published_at and timedelta(0) <= p.retrieved_at - p.published_at <= timedelta(days=45)
+                    and (not scope.experience or p.experience_scope == scope.experience)]
     if scope.seniority == "unknown" or not scope.city or not scope.country or employment != "Full-time":
         return 0, []
     groups = defaultdict(list)
     for posting in eligible:
-        groups[posting.salary.currency].append(posting)
+        groups[(posting.salary.currency, posting.salary.pay_basis if dated else "unspecified")].append(posting)
     ranges = []
-    for currency, group in sorted(groups.items()):
+    for (currency, basis), group in sorted(groups.items()):
         if len(group) < MIN_SAMPLE or len({p.employer.casefold() for p in group}) < 3:
             continue
         midpoints = [(p.salary.minimum + p.salary.maximum) / 2 for p in group]
         q1, _, q3 = quantiles(midpoints, n=4, method="inclusive")
-        ranges.append(ObservedSalaryRange(currency=currency, sample_size=len(group), p25=round(q1, 2),
+        ranges.append(ObservedSalaryRange(currency=currency, pay_basis=basis, sample_size=len(group), p25=round(q1, 2),
                                           median=round(median(midpoints), 2), p75=round(q3, 2),
                                           evidence_ids=[p.id for p in group]))
     return len(eligible), ranges

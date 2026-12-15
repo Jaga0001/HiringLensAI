@@ -171,10 +171,19 @@ class CompensationDraft(Schema):
     data_needed: Items
 
 
+class BudgetDetails(Schema):
+    status: Literal["recorded", "needs_confirmation", "conflicting", "not_provided"]
+    kind: Literal["range", "target", "cap"] | None = None
+    pay_basis: Literal["base", "total", "unspecified"] = "unspecified"
+    clarification_ids: list[Short] = Field(default_factory=list, max_length=6)
+
+
 class CompensationView(CompensationDraft):
     range: Budget | None
     verification_status: Literal["unavailable", "unverified_user_budget"]
     source_provenance: Text
+    budget_details: BudgetDetails | None = None
+    budget_comparison: Text | None = None
 
     @model_validator(mode="after")
     def range_matches_status(self):
@@ -228,11 +237,32 @@ class HiringIntelligenceReport(Schema):
     compensation: CompensationView
 
 
+class InterviewQuestion(Schema):
+    question: Text
+    expected_answer: Text
+
+
+class InterviewRound(Schema):
+    title: Short
+    objective: Text
+    duration_minutes: int = Field(ge=15, le=90)
+    interviewer: Short
+    criteria: Items
+    questions: list[InterviewQuestion] = Field(min_length=1, max_length=5)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=8)
+    documented_practice_ids: list[str] = Field(default_factory=list, max_length=4)
+    recommendation_type: Literal["ai_recommendation"] = "ai_recommendation"
+
+
 class OccupationResearch(Schema):
     title: Short
     description: Text
     skills: Annotated[list[Short], Field(max_length=6)]
     source_url: str = Field(pattern=r"^https://esco\.ec\.europa\.eu/en/classification/occupation\?uri=http%3A%2F%2Fdata\.europa\.eu%2Fesco%2Foccupation%2F[0-9a-f-]{36}$")
+
+
+class InterviewPlan(Schema):
+    rounds: list[InterviewRound] = Field(min_length=3, max_length=6)
 
 
 class ReportEnvelope(Schema):
@@ -249,6 +279,7 @@ class ReportEnvelope(Schema):
     research_status: Literal["not_run", "matched", "no_match", "unavailable"] = "not_run"
     occupation_research: OccupationResearch | None = None
     market_intelligence: MarketIntelligence | None = None
+    interview_roadmap: list[InterviewRound] | None = Field(default=None, min_length=1, max_length=8)
     report: HiringIntelligenceReport
 
 

@@ -59,8 +59,14 @@ def export_report(envelope: ReportEnvelope, format_name: str):
         lines.extend(["", f"## {title}", "", *render(value)])
     lines.extend(["", "## Executive summary", "", scalar(envelope.report.executive_summary)])
     lines.extend(["", "## Interview rounds", ""])
-    lines.extend(f"{number}. **Round {number}** — {scalar(round_name)}"
-                 for number, round_name in enumerate(envelope.report.selection.interview_rounds, 1))
+    if envelope.interview_roadmap:
+        for number, stage in enumerate(body["interview_roadmap"], 1):
+            title = scalar(stage.pop("title"))
+            stage["recommendation_type"] = "AI recommendation"
+            lines.extend(["", f"### **Round {number}** — {title}", "", *render(stage)])
+    else:
+        lines.extend(f"{number}. **Round {number}** — {scalar(round_name)}"
+                     for number, round_name in enumerate(envelope.report.selection.interview_rounds, 1))
     if research := envelope.occupation_research:
         lines.extend(["", "## Occupation research", "", f"### {scalar(research.title)}", "", scalar(research.description), "",
                       *render(research.skills), "", f"[European Commission · ESCO]({research.source_url})"])
@@ -71,11 +77,14 @@ def export_report(envelope: ReportEnvelope, format_name: str):
         section = body["report"][key]
         if key == "selection":
             section.pop("interview_rounds", None)
+        if key == "role" and envelope.interview_roadmap:
+            section["interview_stages"] = [stage.title for stage in envelope.interview_roadmap]
         lines.extend(render(section))
     if market := envelope.market_intelligence:
         lines.extend(["", "## Market intelligence", "", *render({
             "status": market.status, "scope": body["market_intelligence"]["scope"], "job source": market.job_status,
             "web research": market.research_status, "salary estimate source": market.estimate_status,
+            "interview research": market.interview_status, "salary studies": market.salary_study_status,
             "comparable jobs": market.comparable_jobs, "comparable salary disclosures": market.comparable_salary_count,
             "skills": body["market_intelligence"]["skills"], "employers": body["market_intelligence"]["employers"],
             "observed salary ranges": body["market_intelligence"]["salary_ranges"], "notes": market.notes,
@@ -86,6 +95,8 @@ def export_report(envelope: ReportEnvelope, format_name: str):
         for record in market.evidence:
             lines.extend(["", f"### {scalar(record.title)} ({record.id})", "", scalar(record.excerpt), "", *render({
                 "provider": record.provider, "quality": record.quality, "retrieved at": record.retrieved_at.isoformat(),
+                "published or updated at": record.published_at.isoformat() if record.published_at else None,
+                "research use": record.research_use, "experience scope": record.experience_scope,
                 **({"employment type": record.employment_type or "Unconfirmed"} if record.kind == "job_posting" else {}),
                 **({"annualized pay": record.salary.model_dump(mode="json")} if record.salary else {}),
             })])

@@ -12,8 +12,9 @@ from app.fixtures import load_fixture
 from app.main import create_app
 from app.schemas.hiring_report import GenerateRequest
 from app.services.report_generator import compose_report, demo_decisions
+from app.services.planning_budget_service import resolve_planning_budget
 from app.services.requirement_analyzer import compose_health, demo_predicates
-from app.schemas.requests import HiringRequest
+from app.schemas.requests import ClarificationAnswer, HiringRequest
 
 API = "/api/v1/hiring/"
 EXAMPLES = {example["id"]: example["hiring_request"] for example in load_fixture("sample_requests")}
@@ -55,6 +56,18 @@ def chat_response(result):
 
 
 class WorkflowTests(unittest.IsolatedAsyncioTestCase):
+    def test_clarification_budget_target_cap_and_confirmation(self):
+        hiring = HiringRequest(**EXAMPLES["vague"])
+        def resolve(text, request=hiring):
+            return resolve_planning_budget(request, [ClarificationAnswer(question_id="budget", status="answered", answer=text)])
+        self.assertEqual(resolve("Budget up to ₹25 lakh annually.").details.kind, "cap")
+        target = resolve("USD 130k annually in base salary.")
+        self.assertEqual((target.budget.minimum, target.details.kind, target.details.pay_basis), (130000, "target", "base"))
+        self.assertEqual(resolve("Budget 18–24 LPA.").budget.maximum, 2400000)
+        self.assertEqual(resolve("Budget USD 130k to 160k.").details.status, "needs_confirmation")
+        original = hiring.model_copy(update={"budget": target.budget})
+        self.assertEqual(resolve("Budget USD 120k annually.", original).details.status, "conflicting")
+
     async def test_vague_request_asks_relevant_questions(self):
         async with session() as http:
             health = (await analyze(http))["health_check"]
@@ -276,6 +289,17 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             body = json.loads(request.content)
             calls.append(body)
             user = json.loads(body["messages"][1]["content"])
+            if "confirmed_inputs" in user:
+                return chat_response(json.dumps({"rounds": [{
+                    "title": title, "objective": "Assess fit for the data pipeline role.", "duration_minutes": 30,
+                    "interviewer": "Hiring team", "criteria": ["Explains reproducible checks."],
+                    "questions": [{"question": question, "expected_answer": "Connects a decision to a verifiable result."}],
+                    "evidence_ids": [], "documented_practice_ids": [], "recommendation_type": "ai_recommendation",
+                } for title, question in (
+                    ("Delivery screen", "Which pipeline did you own?"),
+                    ("Pipeline exercise", "How would you test a retry?"),
+                    ("Handoff review", "How would you explain a pipeline incident to its consumers?"),
+                )]}))
             if "answers" not in user:
                 self.assertEqual(body["max_completion_tokens"], 2048)
                 fields = body["response_format"]["json_schema"]["schema"]["properties"]
@@ -319,11 +343,13 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("role templates", envelope["verification_limitations"][0])
             self.assertEqual(envelope["research_status"], "matched")
             self.assertEqual(envelope["occupation_research"]["skills"], ["manage data"])
+            self.assertEqual(envelope["report"]["selection"]["interview_rounds"],
+                             ["Delivery screen", "Pipeline exercise", "Handoff review"])
             export = await http.post(API + "export", json={"format": "markdown", "report": envelope})
             self.assertEqual(export.status_code, 200, export.text)
             self.assertIn("**Round 1**", export.text)
             self.assertIn(envelope["occupation_research"]["source_url"], export.text)
-        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(calls), 3)
         self.assertEqual(research_calls, ["/esco/api/search", "/esco/api/resource/occupation"])
 
     async def test_groq_schema_rejection_falls_back_to_locally_validated_json(self):
@@ -480,6 +506,27 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                     for title in ("Requirement Health Check", "Recommended Role Definition", "Candidate Target",
                                   "Discovery and Sourcing Plan", "Selection and Evaluation Plan", "Compensation View"):
                         self.assertIn(title, export.text)
+
+    async def test_clarification_budget_and_requested_rounds_reach_report_and_export(self):
+        async with session() as http:
+            request = submission(await analyze(http))
+            answer = next(item for item in request["answers"] if item["question_id"] == "hiring_constraints")
+            answer.update(status="answered", answer="Budget is 18–24 LPA CTC. Interview rounds: recruiter screen → coding → HR.")
+            response = await http.post(API + "generate-report", json=request)
+            self.assertEqual(response.status_code, 200, response.text)
+            report = response.json()
+            pay = report["report"]["compensation"]
+            self.assertIsNone(report["hiring_request"]["budget"])
+            self.assertEqual(pay["range"], {"minimum": 1800000, "maximum": 2400000, "currency": "INR", "period": "annual"})
+            self.assertEqual(pay["budget_details"]["pay_basis"], "total")
+            self.assertEqual(pay["budget_details"]["clarification_ids"], ["hiring_constraints"])
+            rounds = [stage["title"] for stage in report["interview_roadmap"]]
+            self.assertEqual(rounds, ["Recruiter screen", "Coding interview", "HR and offer alignment"])
+            self.assertEqual(report["report"]["selection"]["interview_rounds"], rounds)
+            self.assertEqual(report["report"]["role"]["interview_stages"], rounds)
+            self.assertEqual((await http.post(API + "export", json={"format": "markdown", "report": report})).status_code, 200)
+            pay["range"]["maximum"] = 2500000
+            self.assertEqual((await http.post(API + "export", json={"format": "json", "report": report})).status_code, 422)
 
     async def test_demo_label_and_stale_analysis(self):
         async with session() as http:

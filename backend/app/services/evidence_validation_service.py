@@ -1,4 +1,6 @@
 import re
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from hashlib import sha256
 from ipaddress import ip_address
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -22,6 +24,23 @@ ACTION_TEXT = {
 
 def clean_text(value, limit: int) -> str:
     return " ".join(value.split())[:limit].rstrip() if isinstance(value, str) else ""
+
+
+def provider_date(value, retrieved_at: datetime) -> datetime | None:
+    try:
+        if type(value) in (int, float):
+            date = datetime.fromtimestamp(value, tz=timezone.utc)
+        elif isinstance(value, str) and len(value) <= 100:
+            try:
+                date = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            except ValueError:
+                date = parsedate_to_datetime(value)
+        else:
+            return None
+        date = date.replace(tzinfo=date.tzinfo or timezone.utc).astimezone(timezone.utc)
+        return date if date <= retrieved_at else None
+    except (ValueError, OverflowError, OSError):
+        return None
 
 
 def words(value: str) -> tuple[str, ...]:

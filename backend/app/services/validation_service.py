@@ -9,6 +9,8 @@ from ..schemas.market import MarketSelections
 from ..schemas.requests import EvidenceReference, HiringRequest
 from ..utils.exceptions import AppError, InvalidOutput
 from .evidence_validation_service import validate_citations
+from .interview_roadmap_service import validate_roadmap_citations
+from .planning_budget_service import compare_planning_budget, resolve_planning_budget
 from .salary_analysis_service import observed_ranges
 
 FAIRNESS = {
@@ -165,21 +167,31 @@ def verify_export(envelope: ReportEnvelope):
         executive_summary=report.executive_summary,
         review=report.requirement_health.model_dump(include=set(HealthReview.model_fields)),
         role=report.role, candidate=report.candidate, sourcing=report.sourcing, selection=report.selection,
-        compensation=report.compensation.model_dump(exclude={"range", "verification_status", "source_provenance"}),
+        compensation=report.compensation.model_dump(exclude={"range", "verification_status", "source_provenance", "budget_details", "budget_comparison"}),
     )
     try:
         if envelope.disclaimer != DISCLAIMER or envelope.sourcing_notice != SOURCING_NOTICE:
             raise InvalidOutput("Export must retain the workflow notices.")
         validate_report(draft, envelope.hiring_request, envelope.answers, envelope.assumptions)
         check_evidence(report.requirement_health, envelope.hiring_request, envelope.answers, envelope.assumptions)
-        if report.compensation.range != envelope.hiring_request.budget:
+        resolved = resolve_planning_budget(envelope.hiring_request, envelope.answers)
+        budget = resolved.budget if report.compensation.budget_details is not None else envelope.hiring_request.budget
+        if report.compensation.range != budget or (report.compensation.budget_details is not None and (
+                report.compensation.budget_details != resolved.details or report.compensation.source_provenance != resolved.provenance)):
             raise InvalidOutput("Export compensation must match the recorded user budget.")
+        if report.compensation.budget_comparison is not None and report.compensation.budget_comparison != compare_planning_budget(
+                budget, report.compensation.budget_details, envelope.market_intelligence):
+            raise InvalidOutput("Export budget comparison must match the validated market evidence.")
         if market := envelope.market_intelligence:
             validate_citations(MarketSelections(recommendations=market.recommendations), market.evidence)
             postings = [item for item in market.evidence if item.kind == "job_posting"]
-            pay_count, ranges = observed_ranges(postings, market.scope, market.scope.employment_type) if market.scope else (0, [])
+            pay_count, ranges = observed_ranges(
+                postings, market.scope, market.scope.employment_type, dated=market.pay_method == "dated_cohorts",
+            ) if market.scope else (0, [])
             if market.salary_ranges != ranges or market.comparable_salary_count != pay_count:
                 raise InvalidOutput("Market salary ranges must refer to the corresponding observed postings.")
+        if envelope.interview_roadmap:
+            validate_roadmap_citations(envelope.interview_roadmap, market.evidence if market else [])
     except InvalidOutput as exc:
         raise AppError(422, "invalid_export", "The report could not be verified for export.", "Regenerate the report and try the export again.") from exc
 

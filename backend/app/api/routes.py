@@ -55,7 +55,7 @@ async def generate_report(data: GenerateRequest, request: Request):
         raise AppError(409, "stale_analysis", "This health check no longer matches the current request or server session.", "Run the requirement analysis again.")
     validate_submission(data)
     adapter = client(request)
-    market = await market_intelligence(data, adapter, request.app.state.market_cache) if data.fetch_market_intelligence else None
+    market = await market_intelligence(data, adapter, request.app.state.market_cache)
     return await generate(data, adapter, market)
 
 

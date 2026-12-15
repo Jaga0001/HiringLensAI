@@ -1,8 +1,9 @@
 import re
+from datetime import timedelta
 from urllib.parse import urlsplit
 
 from ..schemas.market import MarketEvidence, MarketScope
-from .evidence_validation_service import clean_text, contains_phrase, evidence_id, source_url, url_identity, words
+from .evidence_validation_service import clean_text, contains_phrase, evidence_id, provider_date, source_url, url_identity, words
 from .salary_analysis_service import normalize_salary, posting_salary
 from .skill_frequency_service import extract_skills
 
@@ -26,6 +27,17 @@ def role_terms(title: str) -> set[str]:
 def role_matches(scope: MarketScope, title: str) -> bool:
     wanted, found = role_terms(scope.title), role_terms(title)
     return bool(wanted) and wanted <= found
+
+
+EXPERIENCE_BANDS = ((0, 0, "LESS_THAN_ONE"), (1, 3, "ONE_TO_THREE"), (4, 6, "FOUR_TO_SIX"),
+                    (7, 9, "SEVEN_TO_NINE"), (10, 14, "TEN_TO_FOURTEEN"), (16, 60, "ABOVE_FIFTEEN"))
+
+
+def experience_band(text):
+    matches = re.findall(r"\b(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?\s*years?\s+(?:of\s+)?(?:[\w-]+\s+){0,3}experience\b", text, re.I)
+    bands = {next((band for low, high, band in EXPERIENCE_BANDS if low <= int(start) <= int(end or start) <= high), None)
+             for start, end in matches}
+    return next(iter(bands)) if len(bands) == 1 else None
 
 
 def comparable_postings(rows: list, scope: MarketScope, employment: str | None, retrieved_at) -> list[MarketEvidence]:
@@ -102,6 +114,8 @@ def comparable_postings(rows: list, scope: MarketScope, employment: str | None, 
         records.append(MarketEvidence(id=evidence_id("job", identity),
                                       provider="jsearch", kind="job_posting", title=title, source_url=link, excerpt=excerpt,
                                       retrieved_at=retrieved_at, quality="matched_posting", employer=employer or None,
+                                      published_at=provider_date(row.get("job_posted_at_datetime_utc") or row.get("job_posted_at_timestamp"), retrieved_at),
+                                      experience_scope=experience_band(description),
                                       location=geography or None, seniority=level, employment_type=employment_type,
                                       skills=skills, salary=salary,
                                       remote=row.get("job_is_remote") if type(row.get("job_is_remote")) is bool else None))
@@ -121,19 +135,32 @@ def salary_estimates(rows: list, scope: MarketScope, retrieved_at):
             continue
         if scope.region and not contains_phrase(location, scope.region):
             continue
-        salary = normalize_salary(row.get("min_salary"), row.get("max_salary"), row.get("salary_period"), row.get("salary_currency"),
-                                  middle=row.get("median_salary"), sample_size=row.get("salary_count"))
-        if salary is None:
+        if scope.seniority != "unknown" and seniority(title) not in {"unknown", scope.seniority}:
             continue
-        link = source_url(row.get("publisher_link"))
-        identity = evidence_id("est", repr((words(title), words(location), words(publisher), salary.currency)))
-        if identity in seen:
+        published = provider_date(row.get("salaries_updated_at"), retrieved_at)
+        if published and retrieved_at - published > timedelta(days=366):
             continue
-        seen.add(identity)
-        excerpt = f"{publisher or 'JSearch'} estimate for {title} in {location}: {salary.currency} {row['min_salary']}–{row['max_salary']} per {salary.source_period.lower()}. All experience levels."
-        estimates.append(MarketEvidence(id=identity, provider="jsearch", kind="salary_estimate", title=title, source_url=link,
-                                        excerpt=excerpt, retrieved_at=retrieved_at, quality="provider_estimate", employer=publisher or None,
-                                        location=location, salary=salary))
+        explicit_amounts = set()
+        for prefix, basis in (("base_", "base"), ("total_", "total"), ("", "unspecified")):
+            low, high = row.get(f"min_{prefix}salary"), row.get(f"max_{prefix}salary")
+            salary = normalize_salary(low, high, row.get("salary_period"), row.get("salary_currency"),
+                                      middle=row.get(f"median_{prefix}salary"), sample_size=row.get("salary_count"), basis=basis)
+            if salary is None:
+                continue
+            amounts = (salary.minimum, salary.maximum, salary.median)
+            if basis == "unspecified" and amounts in explicit_amounts:
+                continue
+            explicit_amounts.add(amounts)
+            identity = evidence_id("est", repr((words(title), words(location), words(publisher), scope.experience, salary.currency, basis)))
+            if identity in seen:
+                continue
+            seen.add(identity)
+            excerpt = f"{publisher or 'JSearch'} estimate for {title} in {location}: {salary.currency} {low}–{high} per {salary.source_period.lower()}."
+            estimates.append(MarketEvidence(id=identity, provider="jsearch", kind="salary_estimate", title=title,
+                                            source_url=source_url(row.get("publisher_link")), excerpt=excerpt,
+                                            retrieved_at=retrieved_at, published_at=published, quality="provider_estimate",
+                                            employer=publisher or None, location=location, salary=salary,
+                                            experience_scope=scope.experience or "ALL"))
     return estimates
 
 
@@ -173,7 +200,8 @@ class JobMarketService:
             return "not_requested", []
         location = ", ".join(filter(None, (scope.city, scope.region, scope.country)))
         status, body, at = await self.fetch("GET", f"{self.base}/estimated-salary", self.headers,
-                                          {"job_title": scope.title, "location": location, "location_type": "CITY", "years_of_experience": "ALL"})
+                                          {"job_title": scope.title, "location": location, "location_type": "CITY",
+                                           "years_of_experience": scope.experience or "ALL"})
         if status != "available":
             return status, []
         rows = body.get("data")

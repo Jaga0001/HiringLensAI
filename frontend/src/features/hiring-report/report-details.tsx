@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Why } from "../../components/evidence";
 import { Button } from "../../components/ui/button";
 import type { HiringReport, Recommendation, ReportEnvelope } from "../../types/hiring";
+import { CompensationChart } from "./dashboard-visuals";
+import { InterviewRoadmap } from "./interview-roadmap";
 
 export const sectionNames = {
   health: "Requirement Health Check",
@@ -91,7 +93,7 @@ export function RecordedInputs({ envelope }: { envelope: ReportEnvelope }) {
   }} /><p className="dash-muted">{envelope.disclaimer}</p></>;
 }
 
-export function SectionDetails({ section, envelope }: { section: Section; envelope: ReportEnvelope }) {
+export function SectionDetails({ section, envelope, printing = false }: { section: Section; envelope: ReportEnvelope; printing?: boolean }) {
   const { report } = envelope;
   switch (section) {
     case "health": {
@@ -111,7 +113,8 @@ export function SectionDetails({ section, envelope }: { section: Section; envelo
     }
     case "role": {
       const { rationale, success_measures, ...role } = report.role;
-      return <><Fields data={{ ...role, first_90_days: success_measures }} /><Reasons items={rationale} />
+      return <><Fields data={{ ...role, interview_stages: envelope.interview_roadmap?.map(round => round.title) ?? role.interview_stages,
+        first_90_days: success_measures }} /><Reasons items={rationale} />
         <div><h3>Occupation research</h3><ResearchDetails envelope={envelope} /></div></>;
     }
     case "candidate": {
@@ -127,13 +130,29 @@ export function SectionDetails({ section, envelope }: { section: Section; envelo
     case "selection": {
       const { rationale, scorecard, interview_rounds, ...selection } = report.selection;
       return <>
-        <div><h3>Interview rounds</h3><ol className="dash-detail-list">{interview_rounds.map((round, index) => <li key={index}>{round}</li>)}</ol></div>
+        <div><h3>Interview rounds</h3>{envelope.interview_roadmap
+          ? <InterviewRoadmap rounds={envelope.interview_roadmap} evidence={envelope.market_intelligence?.evidence ?? []} printing={printing} />
+          : <ol className="dash-detail-list">{interview_rounds.map((round, index) => <li key={index}>{round}</li>)}</ol>}</div>
         <div className="grid gap-2"><h3>Structured interview scorecard</h3>{scorecard.map(({ dimension, weight, ...row }) =>
           <details key={dimension} className="evidence-drawer"><summary>{dimension} · {weight}%</summary><div className="drawer-content"><Fields data={row} /></div></details>)}</div>
         <Fields data={selection} /><Reasons items={rationale} />
       </>;
     }
-    case "compensation":
-      return <Fields data={report.compensation} />;
+    case "compensation": {
+      const { range, budget_details, budget_comparison, source_provenance, verification_status: _verificationStatus, ...guidance } = report.compensation;
+      const sources = envelope.answers.filter(item => budget_details?.clarification_ids.includes(item.question_id) && item.answer);
+      return <>
+        <div className="grid gap-2"><h3>Recruiter planning budget</h3>
+          <CompensationChart range={range} details={budget_details} />
+          {budget_comparison && <p>{budget_comparison}</p>}
+          <p className="dash-muted">{source_provenance}</p>
+          {sources.length > 0 && <details className="evidence-drawer" open={printing || !range}>
+            <summary>Budget clarification {sources.length === 1 ? "answer" : "answers"}</summary>
+            <div className="drawer-content">{sources.map(item => <blockquote key={item.question_id}>{item.answer}</blockquote>)}</div>
+          </details>}
+        </div>
+        <Fields data={guidance} />
+      </>;
+    }
   }
 }

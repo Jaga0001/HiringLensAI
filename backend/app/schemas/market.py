@@ -1,7 +1,6 @@
-from datetime import datetime
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import AwareDatetime, Field, model_validator
 
 from .requests import Currency, Employment, Schema, Short, Text
 
@@ -17,6 +16,8 @@ class MarketScope(Schema):
     country: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
     seniority: Seniority = "unknown"
     employment_type: Employment | None = None
+    industry: Short | None = None
+    experience: Literal["LESS_THAN_ONE", "ONE_TO_THREE", "FOUR_TO_SIX", "SEVEN_TO_NINE", "TEN_TO_FOURTEEN", "ABOVE_FIFTEEN"] | None = None
     skills: list[Short] = Field(default_factory=list, max_length=12)
     responsibilities: list[Short] = Field(default_factory=list, max_length=5)
 
@@ -28,6 +29,7 @@ class AnnualSalary(Schema):
     median: float | None = Field(default=None, gt=0)
     source_period: Literal["YEAR", "MONTH", "WEEK", "DAY", "HOUR"]
     sample_size: int | None = Field(default=None, ge=1)
+    pay_basis: Literal["base", "total", "unspecified"] = "unspecified"
 
     @model_validator(mode="after")
     def check_order(self):
@@ -43,7 +45,10 @@ class MarketEvidence(Schema):
     title: Short
     source_url: str | None = Field(default=None, max_length=2048)
     excerpt: Text
-    retrieved_at: datetime
+    retrieved_at: AwareDatetime
+    published_at: AwareDatetime | None = None
+    research_use: Literal["interview_practice", "interview_guidance", "salary_study"] | None = None
+    experience_scope: Short | None = None
     quality: Literal["matched_posting", "search_excerpt", "provider_estimate"]
     employer: Short | None = None
     location: Short | None = None
@@ -66,6 +71,7 @@ class ObservedSalaryRange(Schema):
     median: float = Field(gt=0)
     p75: float = Field(gt=0)
     evidence_ids: list[str]
+    pay_basis: Literal["base", "total", "unspecified"] = "unspecified"
 
 
 class MarketRecommendation(Schema):
@@ -83,11 +89,14 @@ class MarketIntelligence(Schema):
     job_status: SourceStatus = "not_requested"
     research_status: SourceStatus = "not_requested"
     estimate_status: SourceStatus = "not_requested"
+    interview_status: SourceStatus = "not_requested"
+    salary_study_status: SourceStatus = "not_requested"
+    pay_method: Literal["legacy", "dated_cohorts"] = "legacy"
     comparable_jobs: int | None = Field(default=None, ge=0)
     skills: list[MarketCount] = Field(default_factory=list)
     employers: list[MarketCount] = Field(default_factory=list)
     comparable_salary_count: int = Field(default=0, ge=0)
     salary_ranges: list[ObservedSalaryRange] = Field(default_factory=list)
-    evidence: list[MarketEvidence] = Field(default_factory=list, max_length=48)
+    evidence: list[MarketEvidence] = Field(default_factory=list, max_length=52)
     recommendations: list[MarketRecommendation] = Field(default_factory=list)
     notes: list[Text] = Field(default_factory=list)

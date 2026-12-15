@@ -11,7 +11,7 @@ This repository implements Assignment 1 of the Thinkbridge **AI Hiring Intellige
 - Review one clarification at a time. Pick a suggested answer, choose **Other** to type an alternative, or skip the question. Then review assumptions and edit, accept or reject them.
 - Review the executive summary, numbered interview rounds, role, candidate targets, Boolean sourcing queries, evaluation scorecard and compensation guidance.
 - Live reports include sourced duties and skills when the European Commission’s ESCO catalog returns a close occupation match. The catalog receives a generic occupation title. Employer-specific details still come from the brief and clarifications. [ESCO web-service API](https://esco.ec.europa.eu/en/use-esco/use-esco-services-api/esco-web-service-api)
-- Inspect the basis for recommendations, copy search queries, export JSON or Markdown, and print to PDF.
+- Inspect the basis for recommendations, copy search queries, and export Executive PDF, Complete JSON, or Detailed Markdown.
 - Run an explicitly labeled offline demo with synthetic fixtures or configure live inference.
 
 ## Stack and architecture
@@ -162,7 +162,7 @@ For a verified chat deployment with reliable instruction following and structure
 | `POST /api/v1/hiring/generate-report` | Validated report envelope containing the original brief, answer and assumption decisions, model and generation time |
 | `POST /api/v1/hiring/export` | Validated JSON or Markdown attachment |
 
-Interactive OpenAPI is served at `http://127.0.0.1:8000/docs`. Browser printing uses the same validated report and expands the evidence panels for printing. The interface invalidates affected downstream results when the brief or the clarification decisions change. Changes to the brief invalidate the server-side analysis signature too.
+Interactive OpenAPI is served at `http://127.0.0.1:8000/docs`. Executive PDF revalidates the report through the JSON export endpoint, then renders it in a dedicated A4 template. Reports that exceed two A4 pages after compact layout use a detailed, paginated PDF. Complete JSON and Detailed Markdown remain available for the full assessment and evidence. Browser printing continues to expand the report's evidence panels. The interface invalidates affected downstream results when the brief or the clarification decisions change. Changes to the brief invalidate the server-side analysis signature too.
 
 ## Trust boundaries
 
@@ -212,10 +212,10 @@ The native SystemOne path uses a small library of role patterns. Complex briefs 
 
 A next iteration would benchmark both provider paths on a labeled set of diverse hiring briefs and add sourced compensation ingestion with dated, comparable benchmarks. See the test results for run status and the screenshot availability.
 
-### Optional market intelligence
+### Automatic report research
 
-Enable **Fetch Market Intelligence** on the clarification review screen. Set `JSEARCH_API_KEY` for OpenWeb Ninja direct access, or `JSEARCH_RAPIDAPI_KEY` for the RapidAPI JSearch subscription. Set `TAVILY_API_KEY` for published research. Keep the keys in `backend/.env` and recreate the backend container after a change. Each provider can work independently. [JSearch search and salary reference](https://github.com/OpenWeb-Ninja/openwebninja-skills/blob/main/openwebninja/apis/jsearch/README.md) · [Tavily Search reference](https://docs.tavily.com/documentation/api-reference/endpoint/search)
+Research runs during report generation and appears in Role Definition, Sourcing, Selection, and Compensation. Set `JSEARCH_API_KEY` for OpenWeb Ninja direct access, or `JSEARCH_RAPIDAPI_KEY` for the RapidAPI JSearch subscription. Set `TAVILY_API_KEY` for published research. Keep the keys in `backend/.env` and recreate the backend container after a change. [JSearch search and salary reference](https://github.com/OpenWeb-Ninja/openwebninja-skills/blob/main/openwebninja/apis/jsearch/README.md) · [Tavily Search reference](https://docs.tavily.com/documentation/api-reference/endpoint/search)
 
-The market stage runs after submission validation and before the six-section report. It queries one JSearch results page and one Tavily search, and requests a JSearch salary estimate when comparable postings establish a geography. Identical external requests share a 15-minute cache within a backend process. Only generic role and location terms are sent to market providers. Demo mode does not call external market APIs.
+After validation, the backend looks up comparable postings and salary estimates for a confirmed city and country. Tavily searches for occupation, interview, and published compensation research using the available scope. Identical queries share a 15-minute cache within a backend process. Demo mode does not call external market APIs.
 
-Skill and employer counts describe the deduplicated postings retrieved. Matching postings with unconfirmed employment type count toward these observations, and the comparable pay sample requires confirmed full-time postings. The observed pay range shows the 25th, 50th and 75th percentiles of annualized posting midpoints when at least five comparable full-time postings from three employers share a city, seniority band, and currency. Currency groups are kept separate. Provider estimates cover all experience levels and stay separate from employer disclosures. Tavily excerpts are supporting context and are excluded from the pay calculation. Unavailable or insufficient evidence is labeled in the report.
+The observed pay range uses annualized posting midpoints from at least five comparable full-time postings across three employers in the same city, seniority band, currency, and pay basis. A budget below or above that observed range gets a warning when its currency and pay basis match. Provider estimates and salary studies provide separate context. Missing or insufficient evidence is labeled in the report.

@@ -52,7 +52,7 @@ test("vague brief shows interactive clarifications, traceable evidence, six sect
   await page.getByRole("button", { name: "Accept", exact: true }).first().click();
   await page.getByRole("button", { name: "Review answers", exact: true }).click();
   const reportResponse = page.waitForResponse(response => response.url().endsWith("/generate-report"));
-  await page.getByRole("button", { name: "Generate report with clarifications" }).click();
+  await page.getByRole("button", { name: "Generate Hiring Report" }).click();
   const report = (await (await reportResponse).json()).report;
   await expect(page.getByRole("heading", { name: "Executive summary" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Interview rounds" })).toBeVisible();
@@ -70,7 +70,7 @@ test("vague brief shows interactive clarifications, traceable evidence, six sect
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "View Executive summary details" })).toBeFocused();
   const navigation = page.getByRole("navigation", { name: "Report views" });
-  for (const size of [{ width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
+  for (const size of [{ width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
     await page.setViewportSize(size);
     for (const heading of ["Overview", "Requirement Health Check", "Role Definition", "Candidate Target", "Sourcing Plan", "Selection Plan", "Compensation"]) {
       await navigation.getByRole("button", { name: heading, exact: true }).click();
@@ -91,11 +91,27 @@ test("vague brief shows interactive clarifications, traceable evidence, six sect
   await expect(page.getByRole("main").getByText("Sourcing strategy only. No live candidate search has been performed.")).toBeVisible();
   await page.getByRole("button", { name: "Copy LinkedIn search" }).click();
   await expect(page.getByRole("button", { name: "Copy LinkedIn search" })).toHaveText("Copied");
-  await page.getByRole("button", { name: "Export report", exact: true }).click();
+  await page.locator("summary").filter({ hasText: "Export report" }).click();
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  await page.getByRole("button", { name: "Detailed Markdown", exact: true }).click();
   expect((await download).suggestedFilename()).toBe("hiringlens-report.md");
   await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const picker = page.getByRole("combobox", { name: "Report section" });
+  await expect(picker).toBeVisible();
+  await expect(navigation).toBeHidden();
+  await picker.focus();
+  await picker.selectOption("overview");
+  await expect(picker).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const overviewDetails = page.getByRole("button", { name: "View Executive summary details" });
+  await overviewDetails.click();
+  await expect(page.getByRole("dialog", { name: "Executive summary" })).toBeVisible();
+  const closeDetails = page.getByRole("button", { name: "Close details" });
+  expect((await closeDetails.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+  await page.keyboard.press("Escape");
+  await expect(overviewDetails).toBeFocused();
   await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
@@ -108,8 +124,8 @@ test("editing the brief or a clarification invalidates the previous report", asy
   await start(page, "Vague hiring requirement");
   await page.getByRole("button", { name: "Review clarifications" }).click();
   await page.getByRole("button", { name: "Review answers", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Generate report with clarifications" })).toBeDisabled();
-  await page.getByRole("button", { name: "Proceed with explicit assumptions" }).click();
+  await expect(page.getByRole("button", { name: "Generate Hiring Report" })).toBeDisabled();
+  await page.getByRole("button", { name: "Continue with unresolved items" }).click();
   await page.getByRole("button", { name: "View Requirement completeness details" }).click();
   await expect(page.getByRole("heading", { name: "Unanswered questions" })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -120,6 +136,31 @@ test("editing the brief or a clarification invalidates the previous report", asy
   await page.getByRole("button", { name: "Hiring Request" }).click();
   await page.getByRole("textbox", { name: /What are you hiring for/ }).fill("We need a senior data engineer to support a production pipeline.");
   await expect(page.getByRole("button", { name: "Health Check", exact: true })).toBeDisabled();
+});
+
+test("budget and named interview rounds carry through from clarifications", async ({ page }) => {
+  await start(page, "Vague hiring requirement");
+  await page.getByRole("button", { name: "Review clarifications" }).click();
+  for (let index = 0; index < 3; index++) {
+    await page.getByRole("button", { name: "Skip question", exact: true }).click();
+  }
+  await page.getByRole("textbox", { name: /what location.*budget/i })
+    .fill("Budget is 18–24 LPA CTC. Interview rounds: recruiter screen → coding → HR.");
+  await page.getByRole("button", { name: "Review answers", exact: true }).click();
+  await page.getByRole("button", { name: "Continue with unresolved items" }).click();
+  const navigation = page.getByRole("navigation", { name: "Report views" });
+  await navigation.getByRole("button", { name: "Compensation", exact: true }).click();
+  const main = page.getByRole("main");
+  await expect(main.getByText("Budget from clarifications · Total compensation", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "View Compensation range details" }).click();
+  const drawer = page.getByRole("dialog", { name: "Compensation" });
+  await drawer.getByText("Budget clarification answer", { exact: true }).click();
+  await expect(drawer.getByText("Budget is 18–24 LPA CTC.", { exact: false })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await navigation.getByRole("button", { name: "Selection Plan", exact: true }).click();
+  await expect(main.getByText("Recruiter screen", { exact: true })).toBeVisible();
+  await expect(main.getByText("Coding interview", { exact: true })).toBeVisible();
+  await expect(main.getByText("HR and offer alignment", { exact: true })).toBeVisible();
 });
 
 test("validation, fairness, and a ready brief have distinct paths on tablet", async ({ page }) => {
@@ -141,15 +182,16 @@ test("validation, fairness, and a ready brief have distinct paths on tablet", as
   await expect(page.getByText("Ready to plan")).toBeVisible();
   await page.getByRole("button", { name: "Review clarifications" }).click();
   await expect(page.getByText("No clarification required")).toBeVisible();
-  await page.getByRole("button", { name: "Generate report with clarifications" }).click();
+  await page.getByRole("button", { name: "Generate Hiring Report" }).click();
   await expect(page.getByText("Recommended next step", { exact: true })).toBeVisible();
   await page.getByRole("navigation", { name: "Report views" }).getByRole("button", { name: "Compensation", exact: true }).click();
   const [minimum, maximum] = await page.evaluate(() => [82000, 106000].map(number => new Intl.NumberFormat(undefined, {
     style: "currency", currency: "USD", maximumFractionDigits: 2,
   }).format(number)));
-  await expect(page.getByText(minimum, { exact: true })).toBeVisible();
-  await expect(page.getByText(maximum, { exact: true })).toBeVisible();
-  await expect(page.locator(".dash-budget-plot .recharts-scatter-symbol")).toHaveCount(2);
+  const compensationView = page.getByRole("main");
+  await expect(compensationView.getByText(minimum, { exact: true })).toBeVisible();
+  await expect(compensationView.getByText(maximum, { exact: true })).toBeVisible();
+  await expect(compensationView.locator(".dash-budget-plot .recharts-scatter-symbol")).toHaveCount(2);
   await page.setViewportSize({ width: 390, height: 844 });
   const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(hasOverflow).toBe(false);
@@ -244,20 +286,16 @@ test("request workspace fits desktop, preserves conflicts and submits optional c
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("market intelligence is opt-in and demo reports label unavailable evidence", async ({ page }) => {
+test("research is automatic and demo reports label unavailable evidence", async ({ page }) => {
   await start(page, "Detailed hiring requirement");
   await page.getByRole("button", { name: "Review clarifications", exact: true }).click();
-  const marketSwitch = page.getByRole("switch", { name: "Fetch Market Intelligence", exact: true });
-  await expect(marketSwitch).not.toBeChecked();
-  await marketSwitch.check();
+  await expect(page.getByRole("switch", { name: "Fetch Market Intelligence", exact: true })).toHaveCount(0);
   const outgoing = page.waitForRequest(request => request.url().endsWith("/generate-report"));
-  await page.getByRole("button", { name: "Generate report with clarifications" }).click();
-  expect((await outgoing).postDataJSON().fetch_market_intelligence).toBe(true);
-  await page.getByRole("navigation", { name: "Report views" }).getByRole("button", { name: "Market Intelligence" }).click();
-  await expect(page.getByRole("heading", { name: "Market Intelligence", level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: "Generate Hiring Report" }).click();
+  expect((await outgoing).postDataJSON().fetch_market_intelligence).toBeUndefined();
+  await page.getByRole("navigation", { name: "Report views" }).getByRole("button", { name: "Sourcing Plan" }).click();
   await expect(page.getByRole("main").getByText("Demo mode does not fetch external market evidence.")).toBeVisible();
-  await expect(page.getByText("No technical skills were measured in comparable postings.")).toBeVisible();
-  await page.getByRole("button", { name: "View Market evidence and freshness details" }).click();
+  await page.getByRole("button", { name: "View Research coverage details" }).click();
   await expect(page.getByRole("dialog")).toContainText("JSearch postings: Not queried");
   await expect(page.getByRole("dialog").getByRole("link", { name: "Original source" })).toHaveCount(0);
 });
@@ -271,29 +309,55 @@ test("the market dashboard renders populated evidence and clickable citations", 
     skills: ["Python", "SQL"], salary: { currency: "USD", minimum: 90000 + index * 1000, maximum: 130000 + index * 1000,
       median: null, source_period: "YEAR", sample_size: null },
   }));
+  const practice: MarketEvidence = {
+    ...postings[0], id: "web-000000000000000000000001", provider: "tavily", kind: "web_research", quality: "search_excerpt",
+    title: "Company interview process", source_url: "https://amazon.jobs/interview/data-engineer",
+    excerpt: "A technical interview uses a data pipeline work sample.", published_at: "2026-11-18T00:00:00Z",
+    research_use: "interview_practice", skills: [], salary: null,
+  };
   const market: MarketIntelligence = {
     status: "partial", scope: null, job_status: "available", research_status: "not_configured", estimate_status: "no_matches",
     comparable_jobs: 5, comparable_salary_count: 5, skills: [{ name: "Python", count: 5 }, { name: "SQL", count: 5 }],
     employers: [{ name: "Test employer 0", count: 2 }, { name: "Test employer 1", count: 2 }, { name: "Test employer 2", count: 1 }],
     salary_ranges: [{ currency: "USD", sample_size: 5, p25: 111000, median: 112000, p75: 113000, evidence_ids: postings.map(item => item.id) }],
-    evidence: postings, recommendations: [{ action: "review_skills", evidence_ids: [postings[0].id] }], notes: [],
+    evidence: [...postings, practice], recommendations: [{ action: "review_skills", evidence_ids: [postings[0].id] }], notes: [],
   };
   await page.route("**/api/v1/hiring/generate-report", async route => {
     const original = await route.fetch();
-    await route.fulfill({ response: original, json: { ...await original.json(), market_intelligence: market } });
+    const report = await original.json();
+    report.report.compensation.range = { minimum: 100000, maximum: 125000, currency: "USD", period: "annual" };
+    report.interview_roadmap[0].evidence_ids = [practice.id];
+    report.interview_roadmap[0].documented_practice_ids = [practice.id];
+    await route.fulfill({ response: original, json: { ...report, market_intelligence: market } });
   });
   await start(page, "Detailed hiring requirement");
   await page.getByRole("button", { name: "Review clarifications", exact: true }).click();
-  await page.getByRole("switch", { name: "Fetch Market Intelligence", exact: true }).check();
-  await page.getByRole("button", { name: "Generate report with clarifications" }).click();
-  await page.getByRole("navigation", { name: "Report views" }).getByRole("button", { name: "Market Intelligence" }).click();
+  await page.getByRole("button", { name: "Generate Hiring Report" }).click();
+  await page.getByRole("button", { name: "View Interview rounds details" }).click();
+  const roadmap = page.getByRole("dialog", { name: "Interview roadmap" });
+  await expect(roadmap.getByText("Sample questions and expected answers").first()).toBeVisible();
+  await roadmap.getByRole("link", { name: practice.id }).click();
+  await expect(roadmap.getByText("Publication date:", { exact: false })).toBeVisible();
+  await expect(roadmap.getByRole("link", { name: "Original source", exact: true })).toHaveAttribute("href", practice.source_url!);
+  await page.keyboard.press("Escape");
+  const nav = page.getByRole("navigation", { name: "Report views" });
+  await nav.getByRole("button", { name: "Role Definition" }).click();
   const main = page.getByRole("main");
   await expect(main.getByText("Mentions in 5 comparable postings.", { exact: false })).toBeVisible();
+  await nav.getByRole("button", { name: "Sourcing Plan" }).click();
   await expect(main.getByText("Test employer 0", { exact: true })).toBeVisible();
-  await expect(main.locator(".market-pay-row .recharts-scatter-symbol")).toHaveCount(3);
-  await page.getByRole("button", { name: "View Market evidence and freshness details" }).click();
+  await nav.getByRole("button", { name: "Compensation" }).click();
+  await expect(main.locator(".market-pay-row").filter({ hasText: "Employer disclosures" }).locator(".recharts-scatter-symbol")).toHaveCount(3);
+  await expect(main.locator(".market-pay-row").filter({ hasText: "Planning budget" }).locator(".recharts-scatter-symbol")).toHaveCount(2);
+  for (const size of [{ width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
+    await page.setViewportSize(size);
+    expect(await main.evaluate(element => (
+      document.documentElement.scrollHeight <= innerHeight && element.scrollWidth <= element.clientWidth
+    ))).toBe(true);
+  }
+  await page.getByRole("button", { name: "View Market pay comparison details" }).click();
   const drawer = page.getByRole("dialog");
-  await drawer.getByRole("link", { name: postings[0].id, exact: true }).click();
+  await drawer.getByRole("link", { name: postings[0].id, exact: true }).first().click();
   await expect(drawer.getByRole("link", { name: "Original source", exact: true })).toHaveAttribute("href", postings[0].source_url!);
 });
 

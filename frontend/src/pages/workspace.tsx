@@ -25,12 +25,12 @@ const ReportPanel = lazy(() => import("../features/hiring-report/report-panel").
 
 export function Workspace() {
   const [stage, setStage] = useState(0);
+  const [inReview, setInReview] = useState(false);
   const [{ input, analysis, answers, assumptions, report }, dispatch] = useReducer(workflowReducer, emptyWorkflow);
   const [status, setStatus] = useState<HealthStatus>();
   const [serviceError, setServiceError] = useState<unknown>(null);
   const [examples, setExamples] = useState<Example[]>([]);
   const [busy, setBusy] = useState<"analyze" | "report" | null>(null);
-  const [fetchMarket, setFetchMarket] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [formKey, setFormKey] = useState(0);
   const [retry, setRetry] = useState<(() => void)>();
@@ -62,6 +62,7 @@ export function Workspace() {
   function go(target: number) {
     visited.current = true;
     setError(null);
+    if (target !== 2) setInReview(false);
     setStage(target);
   }
 
@@ -72,7 +73,7 @@ export function Workspace() {
   function reset() {
     pending.current?.abort();
     pending.current = null;
-    setBusy(null); setFetchMarket(false); dispatch({ type: "reset" }); go(0); setFormKey(key => key + 1);
+    setBusy(null); dispatch({ type: "reset" }); go(0); setFormKey(key => key + 1);
   }
 
   async function run(kind: "analyze" | "report", work: (signal: AbortSignal) => Promise<void>) {
@@ -112,7 +113,6 @@ export function Workspace() {
         hiring_request: input, analysis_token: analysis.analysis_token, health_check: analysis.health_check,
         answers: answers.map(a => ({ ...a, answer: a.answer?.trim() || null })),
         assumptions: assumptions.map(a => ({ ...a, statement: a.statement.trim() })), intent,
-        ...(fetchMarket ? { fetch_market_intelligence: true } : {}),
       }, signal);
       if (signal.aborted) return;
       dispatch({ type: "report-generated", report: result }); go(3);
@@ -159,6 +159,7 @@ export function Workspace() {
   </>;
 
   if (stage < 2) return <div className="request-shell flex flex-col md:flex-row">
+    <a className="skip-link" href="#workflow-content">Skip to workflow content</a>
     <aside className="request-sidebar" aria-label="Recruitment workflow">
       {brand}
       <span className="request-sidebar-label">Hiring workflow</span>
@@ -171,7 +172,7 @@ export function Workspace() {
           {stage === 1 && <Button variant="outline" onClick={reset}><Plus size={15} /> New analysis</Button>}
         </div>
       </header>
-      <main className="request-main flex min-h-0 min-w-0 flex-1 flex-col" ref={main}>
+      <main className="request-main flex min-h-0 min-w-0 flex-1 flex-col" id="workflow-content" ref={main} tabIndex={-1}>
         {stage === 0 ? <RequestForm key={formKey} current={input} examples={examples} onChange={invalidateRequest} onAnalyze={analyze}
           onReset={reset} busy={busy === "analyze"} feedback={feedback} /> : <div className="request-scroll min-h-0 flex-1">
           <div className="request-interior request-health-content">{feedback}
@@ -182,7 +183,10 @@ export function Workspace() {
     </div>
   </div>;
 
-  return <div className="workspace-shell focused-shell">
+  const reviewMode = stage === 2 && inReview && !busy;
+
+  return <div className={reviewMode ? "workspace-shell review-shell" : "workspace-shell focused-shell"}>
+    <a className="skip-link no-print" href="#workflow-content">Skip to workflow content</a>
     <div className="workspace-content">
       <header className="topbar no-print">
         <div className="topbar-inner">
@@ -197,17 +201,16 @@ export function Workspace() {
           </div>
         </div>
       </header>
-      <main className="workspace focus-workspace" ref={main}>
-        <div className="work-grid">
-          <div className="main-column stack">
-            {feedback}
-            {busy && <Loading label={busy === "analyze" ? "Analyzing the hiring request…" : fetchMarket ? "Looking up market evidence and building the report…" : "Researching the occupation and building the report…"} />}
-            <div hidden={Boolean(busy)}>
-              {stage === 2 && analysis && <ClarificationPanel health={analysis.health_check} answers={answers} assumptions={assumptions}
-                onAnswer={updateAnswer} onAssumption={updateAssumption} back={() => go(1)} generate={generate}
-                fetchMarket={fetchMarket} setFetchMarket={setFetchMarket} />}
-            </div>
-          </div>
+      <main className={reviewMode ? "review-main" : "workspace focus-workspace"} id="workflow-content" ref={main} tabIndex={-1}>
+        {busy && <div className="work-grid"><div className="main-column stack">
+          {feedback}
+          <Loading label={busy === "analyze" ? "Analyzing the hiring request…" : "Researching the role and building the report…"} />
+        </div></div>}
+        {!reviewMode && !busy && feedback}
+        <div className={reviewMode ? "review-host" : undefined} hidden={Boolean(busy)}>
+          {stage === 2 && analysis && <ClarificationPanel health={analysis.health_check} answers={answers} assumptions={assumptions}
+            onAnswer={updateAnswer} onAssumption={updateAssumption} back={() => go(1)} generate={generate}
+            onModeChange={setInReview} busy={Boolean(busy)} feedback={reviewMode ? feedback : undefined} />}
         </div>
       </main>
     </div>

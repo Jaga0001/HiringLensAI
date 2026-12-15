@@ -3,6 +3,12 @@ export type Mode = "demo" | "live";
 export type Priority = "critical" | "high" | "medium" | "low";
 export type Intent = "clarifications" | "assumptions";
 export type Budget = { minimum: number; maximum: number; currency: string; period: "annual" | "monthly" | "hourly" };
+export type BudgetDetails = {
+  status: "recorded" | "needs_confirmation" | "conflicting" | "not_provided";
+  kind: "range" | "target" | "cap" | null;
+  pay_basis: "base" | "total" | "unspecified";
+  clarification_ids: string[];
+};
 export type HiringRequest = {
   request: string; company?: string; location?: string; employment_type?: Employment;
   budget?: Budget; urgency?: string; business_context?: string;
@@ -70,7 +76,8 @@ export type HiringReport = {
     red_flags: Criterion[]; human_review_conditions: string[];
   };
   compensation: {
-    range: Budget | null; verification_status: "unavailable" | "unverified_user_budget"; source_provenance: string;
+    range: Budget | null; verification_status: "unavailable" | "unverified_user_budget"; source_provenance: string; budget_details?: BudgetDetails | null;
+    budget_comparison?: string | null;
     geography: string; seniority: string; employment_type: string; market_positioning: string; rationale: string;
     confidence: string; assumptions: string[]; increase_factors: string[]; decrease_factors: string[]; data_needed: string[];
   };
@@ -81,25 +88,36 @@ export type ReportEnvelope = {
   research_status?: "not_run" | "matched" | "no_match" | "unavailable";
   occupation_research?: { title: string; description: string; skills: string[]; source_url: string } | null;
   market_intelligence?: MarketIntelligence | null;
+  interview_roadmap?: InterviewRound[] | null;
 };
 
+export type InterviewRound = {
+  title: string; objective: string; duration_minutes: number; interviewer: string; criteria: string[];
+  questions: { question: string; expected_answer: string }[];
+  evidence_ids: string[]; documented_practice_ids: string[]; recommendation_type: "ai_recommendation";
+};
+
+type PayBasis = "base" | "total" | "unspecified";
 type MarketSourceStatus = "not_requested" | "not_configured" | "unavailable" | "no_matches" | "available";
 export type MarketAction = "review_skills" | "compare_employers" | "review_research" | "calibrate_pay";
 export type MarketEvidence = {
   id: string; provider: "jsearch" | "tavily"; kind: "job_posting" | "web_research" | "salary_estimate";
   title: string; source_url: string | null; excerpt: string; retrieved_at: string;
+  published_at?: string | null; experience_scope?: string | null;
+  research_use?: "interview_practice" | "interview_guidance" | "salary_study" | null;
   quality: "matched_posting" | "search_excerpt" | "provider_estimate";
   employer: string | null; location: string | null; seniority: string; skills: string[];
   employment_type?: Employment | null;
-  salary: { currency: string; minimum: number; maximum: number; median: number | null; source_period: string; sample_size: number | null } | null;
+  salary: { currency: string; minimum: number; maximum: number; median: number | null; source_period: string; sample_size: number | null; pay_basis?: PayBasis } | null;
 };
 export type MarketIntelligence = {
   status: "unavailable" | "partial" | "available";
-  scope: { title: string; city: string | null; region: string | null; country: string | null; seniority: string; skills: string[] } | null;
+  scope: { title: string; city: string | null; region: string | null; country: string | null; seniority: string; skills: string[]; employment_type?: Employment | null } | null;
   job_status: MarketSourceStatus; research_status: MarketSourceStatus; estimate_status: MarketSourceStatus;
+  interview_status?: MarketSourceStatus; salary_study_status?: MarketSourceStatus; pay_method?: "legacy" | "dated_cohorts";
   comparable_jobs: number | null; comparable_salary_count: number;
   skills: { name: string; count: number }[]; employers: { name: string; count: number }[];
-  salary_ranges: { currency: string; sample_size: number; p25: number; median: number; p75: number; evidence_ids: string[] }[];
+  salary_ranges: { currency: string; sample_size: number; p25: number; median: number; p75: number; evidence_ids: string[]; pay_basis?: PayBasis }[];
   evidence: MarketEvidence[]; recommendations: { action: MarketAction; evidence_ids: string[] }[]; notes: string[];
 };
 
