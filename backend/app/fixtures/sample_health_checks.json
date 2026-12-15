@@ -1,0 +1,183 @@
+{
+  "context_labels": {
+    "company": "Company or industry provided",
+    "location": "Location provided",
+    "employment_type": "Employment arrangement provided",
+    "urgency": "Urgency provided",
+    "business_context": "Business context provided"
+  },
+  "topics": {
+    "business_gap": {
+      "issue": {
+        "category": "missing_business_context",
+        "description": "The business outcome and the workflow beneficiary may need definition.",
+        "business_impact": "Without an outcome, screening can reward technical depth that does not solve the actual business problem.",
+        "priority": "high",
+        "recommended_action": "Name the first workflow, its user and the improvement to measure."
+      },
+      "question": {
+        "id": "business_outcome",
+        "question": "Which workflow should the hire improve first, and what business result would count as success?",
+        "reason": "The target workflow and result determine which previous build experience matters most.",
+        "priority": "high",
+        "required": true,
+        "choices": []
+      },
+      "followups": [
+        {
+          "id": "workflow_users",
+          "question": "Who uses the workflow today?",
+          "reason": "The user group informs domain and collaboration requirements.",
+          "priority": "medium",
+          "required": false,
+          "choices": []
+        },
+        {
+          "id": "baseline",
+          "question": "What is the current baseline or pain point?",
+          "reason": "A baseline makes the first milestone measurable.",
+          "priority": "medium",
+          "required": false,
+          "choices": []
+        }
+      ],
+      "assumption": {
+        "id": "business_outcome",
+        "statement": "Define the first success metric with the workflow owner before sourcing.",
+        "reason": "The target workflow and result determine which previous build experience matters most.",
+        "status": "unconfirmed"
+      }
+    },
+    "scope_gap": {
+      "issue": {
+        "category": "ambiguity",
+        "description": "The desired delivery scope may range from a prototype to a maintained service.",
+        "business_impact": "Production ownership changes the engineering requirements and assessment.",
+        "priority": "high",
+        "recommended_action": "Agree which release level and operational responsibilities the hire owns."
+      },
+      "question": {
+        "id": "delivery_scope",
+        "question": "Should the hire deliver a prototype first, ship to production, or own an existing system?",
+        "reason": "Production delivery requires operational ownership and failure handling beyond a prototype.",
+        "priority": "high",
+        "required": true,
+        "choices": [
+          "Prototype first",
+          "Production delivery",
+          "Own an existing system"
+        ]
+      },
+      "followups": [
+        {
+          "id": "ownership_boundaries",
+          "question": "Which parts of delivery will the hire own personally?",
+          "reason": "Ownership boundaries affect the technical exercise.",
+          "priority": "medium",
+          "required": false,
+          "choices": []
+        },
+        {
+          "id": "existing_stack",
+          "question": "Which systems or tools must the hire work with from day one?",
+          "reason": "A fixed integration requirement can change the must-have skills.",
+          "priority": "medium",
+          "required": false,
+          "choices": []
+        }
+      ],
+      "assumption": {
+        "id": "delivery_scope",
+        "statement": "Plan one scoped first release and reassess production ownership after acceptance.",
+        "reason": "Production delivery requires operational ownership and failure handling beyond a prototype.",
+        "status": "unconfirmed"
+      }
+    },
+    "level_gap": {
+      "issue": {
+        "category": "risky_assumption",
+        "description": "The title alone may not establish the expected autonomy or authority.",
+        "business_impact": "An unsupported level can narrow the search or leave delivery without a clear owner.",
+        "priority": "high",
+        "recommended_action": "Align title and level to documented ownership and support."
+      },
+      "question": {
+        "id": "seniority",
+        "question": "What autonomy do you expect, and who owns architecture or people management?",
+        "reason": "The balance of delivery, guidance and leadership determines the level.",
+        "priority": "high",
+        "required": true,
+        "choices": [
+          "Supported individual contributor",
+          "Independent individual contributor",
+          "Technical lead"
+        ]
+      },
+      "followups": [
+        {
+          "id": "reviewer",
+          "question": "Who reviews technical decisions on this team?",
+          "reason": "Available mentorship changes the realistic level.",
+          "priority": "medium",
+          "required": false,
+          "choices": []
+        },
+        {
+          "id": "management",
+          "question": "Does the role include direct reports or hiring authority?",
+          "reason": "People management changes title, compensation and interviews.",
+          "priority": "medium",
+          "required": false,
+          "choices": []
+        }
+      ],
+      "assumption": {
+        "id": "seniority",
+        "statement": "Start with an individual-contributor role and name a separate architecture approver.",
+        "reason": "The balance of delivery, guidance and leadership determines the level.",
+        "status": "unconfirmed"
+      }
+    },
+    "logistics_gap": {
+      "issue": {
+        "category": "unknown",
+        "description": "The feasible candidate pool and hiring constraints need confirmation.",
+        "business_impact": "Work arrangement or budget changes where and how recruiters source.",
+        "priority": "medium",
+        "recommended_action": "Confirm location, work arrangement, and approved budget before advertising."
+      },
+      "question": {
+        "id": "hiring_constraints",
+        "question": "What location, employment arrangement and budget should the recruiter use?",
+        "reason": "These constraints affect candidate reach and offer feasibility.",
+        "priority": "medium",
+        "required": false,
+        "choices": []
+      },
+      "followups": [
+        {
+          "id": "geo_boundary",
+          "question": "Which location or time-zone restrictions are essential for the work?",
+          "reason": "Only job-relevant constraints should narrow sourcing.",
+          "priority": "medium",
+          "required": false,
+          "choices": []
+        },
+        {
+          "id": "budget_owner",
+          "question": "Who will verify the approved compensation against comparable roles?",
+          "reason": "A verified budget prevents misleading pay expectations.",
+          "priority": "medium",
+          "required": false,
+          "choices": []
+        }
+      ],
+      "assumption": {
+        "id": "hiring_constraints",
+        "statement": "Keep geography and budget provisional until the recruiter validates them.",
+        "reason": "These constraints affect candidate reach and offer feasibility.",
+        "status": "unconfirmed"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+**/.env
+**/.env.local
+**/.env.*.local
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/node_modules/
+**/dist/
+**/coverage/
+**/test-results/
+**/playwright-report/
+*.log
+*.tsbuildinfo
+**/.npm-cache/

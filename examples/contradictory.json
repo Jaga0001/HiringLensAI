@@ -1,0 +1,711 @@
+{
+  "analysis": {
+    "health_check": {
+      "known_information": [
+        {
+          "fact": "Role and scope as stated in the hiring brief",
+          "evidence": {
+            "origin": "original_request",
+            "reference_id": "request",
+            "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level salary budget."
+          }
+        },
+        {
+          "fact": "Seniority stated",
+          "evidence": {
+            "origin": "original_request",
+            "reference_id": "request",
+            "quote": "junior"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "category": "contradiction",
+          "description": "The brief pairs competing expectations on level, scope or hiring constraints.",
+          "evidence": [
+            {
+              "origin": "original_request",
+              "reference_id": "request",
+              "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level salary budget."
+            }
+          ],
+          "business_impact": "A single search may mix incompatible responsibility, autonomy and budget expectations.",
+          "priority": "critical",
+          "recommended_action": "Choose a scoped delivery role with support or align level and budget to broader ownership."
+        },
+        {
+          "category": "missing_business_context",
+          "description": "The business outcome and the workflow beneficiary may need definition.",
+          "evidence": [
+            {
+              "origin": "original_request",
+              "reference_id": "request",
+              "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level salary budget."
+            }
+          ],
+          "business_impact": "Without an outcome, screening can reward technical depth that does not solve the actual business problem.",
+          "priority": "high",
+          "recommended_action": "Name the first workflow, its user and the improvement to measure."
+        },
+        {
+          "category": "ambiguity",
+          "description": "The desired delivery scope may range from a prototype to a maintained service.",
+          "evidence": [
+            {
+              "origin": "original_request",
+              "reference_id": "request",
+              "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level salary budget."
+            }
+          ],
+          "business_impact": "Production ownership changes the engineering requirements and assessment.",
+          "priority": "high",
+          "recommended_action": "Agree which release level and operational responsibilities the hire owns."
+        },
+        {
+          "category": "risky_assumption",
+          "description": "The title alone may not establish the expected autonomy or authority.",
+          "evidence": [
+            {
+              "origin": "original_request",
+              "reference_id": "request",
+              "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level salary budget."
+            }
+          ],
+          "business_impact": "An unsupported level can narrow the search or leave delivery without a clear owner.",
+          "priority": "high",
+          "recommended_action": "Align title and level to documented ownership and support."
+        },
+        {
+          "category": "unknown",
+          "description": "The feasible candidate pool and hiring constraints need confirmation.",
+          "evidence": [
+            {
+              "origin": "original_request",
+              "reference_id": "request",
+              "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level salary budget."
+            }
+          ],
+          "business_impact": "Work arrangement or budget changes where and how recruiters source.",
+          "priority": "medium",
+          "recommended_action": "Confirm location, work arrangement, and approved budget before advertising."
+        }
+      ],
+      "suggested_assumptions": [
+        {
+          "id": "business_outcome",
+          "statement": "Define the first success metric with the workflow owner before sourcing.",
+          "reason": "The target workflow and result determine which previous build experience matters most.",
+          "status": "unconfirmed"
+        },
+        {
+          "id": "delivery_scope",
+          "statement": "Plan one scoped first release and reassess production ownership after acceptance.",
+          "reason": "Production delivery requires operational ownership and failure handling beyond a prototype.",
+          "status": "unconfirmed"
+        },
+        {
+          "id": "seniority",
+          "statement": "Start with an individual-contributor role and name a separate architecture approver.",
+          "reason": "The balance of delivery, guidance and leadership determines the level.",
+          "status": "unconfirmed"
+        },
+        {
+          "id": "hiring_constraints",
+          "statement": "Keep geography and budget provisional until the recruiter validates them.",
+          "reason": "These constraints affect candidate reach and offer feasibility.",
+          "status": "unconfirmed"
+        }
+      ],
+      "questions": [
+        {
+          "id": "business_outcome",
+          "question": "Which workflow should the hire improve first, and what business result would count as success?",
+          "reason": "The target workflow and result determine which previous build experience matters most.",
+          "priority": "high",
+          "required": true,
+          "choices": []
+        },
+        {
+          "id": "delivery_scope",
+          "question": "Should the hire deliver a prototype first, ship to production, or own an existing system?",
+          "reason": "Production delivery requires operational ownership and failure handling beyond a prototype.",
+          "priority": "high",
+          "required": true,
+          "choices": [
+            "Prototype first",
+            "Production delivery",
+            "Own an existing system"
+          ]
+        },
+        {
+          "id": "seniority",
+          "question": "What autonomy do you expect, and who owns architecture or people management?",
+          "reason": "The balance of delivery, guidance and leadership determines the level.",
+          "priority": "high",
+          "required": true,
+          "choices": [
+            "Supported individual contributor",
+            "Independent individual contributor",
+            "Technical lead"
+          ]
+        },
+        {
+          "id": "hiring_constraints",
+          "question": "What location, employment arrangement and budget should the recruiter use?",
+          "reason": "These constraints affect candidate reach and offer feasibility.",
+          "priority": "medium",
+          "required": false,
+          "choices": []
+        }
+      ],
+      "readiness": "needs_clarification",
+      "readiness_reason": "Resolve the open items that change the hiring plan, or record how they will be handled."
+    },
+    "model": "Synthetic fixtures",
+    "mode": "demo"
+  },
+  "report": {
+    "hiring_request": {
+      "request": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level salary budget.",
+      "company": null,
+      "location": null,
+      "employment_type": null,
+      "budget": null,
+      "urgency": null,
+      "business_context": null
+    },
+    "answers": [
+      {
+        "question_id": "business_outcome",
+        "status": "unanswered",
+        "answer": null
+      },
+      {
+        "question_id": "delivery_scope",
+        "status": "unanswered",
+        "answer": null
+      },
+      {
+        "question_id": "seniority",
+        "status": "unanswered",
+        "answer": null
+      },
+      {
+        "question_id": "hiring_constraints",
+        "status": "unanswered",
+        "answer": null
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "business_outcome",
+        "statement": "Define the first success metric with the workflow owner before sourcing.",
+        "reason": "The target workflow and result determine which previous build experience matters most.",
+        "status": "unconfirmed"
+      },
+      {
+        "id": "delivery_scope",
+        "statement": "Plan one scoped first release and reassess production ownership after acceptance.",
+        "reason": "Production delivery requires operational ownership and failure handling beyond a prototype.",
+        "status": "unconfirmed"
+      },
+      {
+        "id": "seniority",
+        "statement": "Start with an individual-contributor role and name a separate architecture approver.",
+        "reason": "The balance of delivery, guidance and leadership determines the level.",
+        "status": "unconfirmed"
+      },
+      {
+        "id": "hiring_constraints",
+        "statement": "Keep geography and budget provisional until the recruiter validates them.",
+        "reason": "These constraints affect candidate reach and offer feasibility.",
+        "status": "unconfirmed"
+      }
+    ],
+    "intent": "assumptions",
+    "model": "Synthetic fixtures",
+    "mode": "demo",
+    "generated_at": "2026-12-14T23:55:26.467032Z",
+    "sourcing_notice": "Sourcing strategy only. No live candidate search has been performed.",
+    "disclaimer": "HiringLens AI supports recruiter judgment. Hiring managers and recruiters are responsible for final decisions.",
+    "verification_limitations": [
+      "Offline demo uses deterministic synthetic fixtures and rules.",
+      "No external candidate or compensation sources were supplied. Confidence reflects qualitative uncertainty.",
+      "Quoted evidence was checked against the declared inputs. AI inferences and recommendations require human review."
+    ],
+    "report": {
+      "executive_summary": "Working direction: AI Application Engineer. Resolve the level, scope and budget conflicts before publishing. Use the report to compare role options. Agree the release target and separate prototype milestones from ongoing operational ownership.",
+      "requirement_health": {
+        "readiness_recommendation": {
+          "recommendation": "Resolve the level, scope and budget conflicts before publishing. Use the report to compare role options.",
+          "reasoning": "Agree the release target and separate prototype milestones from ongoing operational ownership.",
+          "evidence": [
+            {
+              "origin": "original_request",
+              "reference_id": "request",
+              "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level"
+            }
+          ],
+          "assumptions": [],
+          "confidence": "low",
+          "limitations": "Review the proposed scope against the hiring manager’s actual delivery constraints."
+        },
+        "remaining_unknowns": [
+          {
+            "item": "Approved compensation range",
+            "impact": "The recruiter cannot calibrate offer feasibility."
+          },
+          {
+            "item": "Employment arrangement",
+            "impact": "Availability and sourcing channels may differ."
+          },
+          {
+            "item": "Working location and time-zone coverage",
+            "impact": "Sourcing geography affects the reachable pool."
+          }
+        ],
+        "ambiguities": [
+          {
+            "item": "The desired delivery scope may range from a prototype to a maintained service.",
+            "impact": "Production ownership changes the engineering requirements and assessment."
+          }
+        ],
+        "contradictions": [
+          {
+            "item": "The brief pairs competing expectations on level, scope or hiring constraints.",
+            "impact": "A single search may mix incompatible responsibility, autonomy and budget expectations."
+          }
+        ],
+        "remaining_risks": [
+          {
+            "item": "Role scope changes after sourcing starts",
+            "impact": "Changes to level or ownership can make earlier screens inconsistent. Reconfirm the plan before opening the search."
+          },
+          {
+            "item": "The scope may span two roles",
+            "impact": "Compare a supported delivery IC with a separately budgeted architecture lead before screening."
+          }
+        ],
+        "confirmed_requirements": [
+          {
+            "recommendation": "Role and scope as stated in the hiring brief",
+            "reasoning": "Recorded in the original hiring request.",
+            "evidence": [
+              {
+                "origin": "original_request",
+                "reference_id": "request",
+                "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level salary budget."
+              }
+            ],
+            "assumptions": [],
+            "confidence": "high",
+            "limitations": "This records what the recruiter supplied. It may need business confirmation."
+          },
+          {
+            "recommendation": "Seniority stated",
+            "reasoning": "Recorded in the original hiring request.",
+            "evidence": [
+              {
+                "origin": "original_request",
+                "reference_id": "request",
+                "quote": "junior"
+              }
+            ],
+            "assumptions": [],
+            "confidence": "high",
+            "limitations": "This records what the recruiter supplied. It may need business confirmation."
+          }
+        ],
+        "accepted_assumptions": [],
+        "unconfirmed_assumptions": [
+          {
+            "id": "business_outcome",
+            "statement": "Define the first success metric with the workflow owner before sourcing.",
+            "reason": "The target workflow and result determine which previous build experience matters most.",
+            "status": "unconfirmed"
+          },
+          {
+            "id": "delivery_scope",
+            "statement": "Plan one scoped first release and reassess production ownership after acceptance.",
+            "reason": "Production delivery requires operational ownership and failure handling beyond a prototype.",
+            "status": "unconfirmed"
+          },
+          {
+            "id": "seniority",
+            "statement": "Start with an individual-contributor role and name a separate architecture approver.",
+            "reason": "The balance of delivery, guidance and leadership determines the level.",
+            "status": "unconfirmed"
+          },
+          {
+            "id": "hiring_constraints",
+            "statement": "Keep geography and budget provisional until the recruiter validates them.",
+            "reason": "These constraints affect candidate reach and offer feasibility.",
+            "status": "unconfirmed"
+          }
+        ],
+        "rejected_assumptions": [],
+        "unanswered_questions": [
+          {
+            "id": "business_outcome",
+            "question": "Which workflow should the hire improve first, and what business result would count as success?",
+            "why_it_matters": "The target workflow and result determine which previous build experience matters most."
+          },
+          {
+            "id": "delivery_scope",
+            "question": "Should the hire deliver a prototype first, ship to production, or own an existing system?",
+            "why_it_matters": "Production delivery requires operational ownership and failure handling beyond a prototype."
+          },
+          {
+            "id": "seniority",
+            "question": "What autonomy do you expect, and who owns architecture or people management?",
+            "why_it_matters": "The balance of delivery, guidance and leadership determines the level."
+          },
+          {
+            "id": "hiring_constraints",
+            "question": "What location, employment arrangement and budget should the recruiter use?",
+            "why_it_matters": "These constraints affect candidate reach and offer feasibility."
+          }
+        ]
+      },
+      "role": {
+        "title": "AI Application Engineer",
+        "seniority": "Resolve scope and level",
+        "employment_type": "Employment arrangement pending confirmation",
+        "business_outcome": "Deliver a workflow that handles a defined business task reliably with measurable quality and clear fallback behavior.",
+        "summary": "Build and evaluate LLM-assisted applications, integrate them with existing workflows and document failure handling for the owning team. Agree the release target and separate prototype milestones from ongoing operational ownership.",
+        "ownership": [
+          "Application integration and workflow behavior",
+          "Evaluation design and operational handoff"
+        ],
+        "responsibilities": [
+          "Implement a bounded workflow with explicit success and failure paths.",
+          "Build a representative evaluation set and track workflow quality.",
+          "Coordinate release criteria and handoff with the workflow owner."
+        ],
+        "must_have_skills": [
+          "Service integration with Python or an equivalent backend language",
+          "Evaluation of probabilistic workflow outputs with reproducible test cases",
+          "Reliable API integration and failure handling"
+        ],
+        "good_to_have_skills": [
+          "Retrieval quality debugging",
+          "Cost and latency optimization",
+          "Experience with human-in-the-loop approvals"
+        ],
+        "experience_range": "Defer a years range until the hiring manager resolves the level conflict.",
+        "work_location": "Location pending confirmation",
+        "interview_stages": [
+          "Recruiter calibration and evidence check",
+          "Technical work-sample review",
+          "Hiring manager and stakeholder discussion"
+        ],
+        "success_measures": {
+          "day_30": "Map the existing workflow, agree baseline and acceptance measures, and review risks with the business owner.",
+          "day_60": "Demonstrate a bounded deliverable against representative cases and resolve gaps with named owners.",
+          "day_90": "Present results against the baseline and agree the next release, handoff or investment decision."
+        },
+        "rationale": [
+          {
+            "recommendation": "Use AI Application Engineer as the working title.",
+            "reasoning": "Agree the release target and separate prototype milestones from ongoing operational ownership.",
+            "evidence": [
+              {
+                "origin": "original_request",
+                "reference_id": "request",
+                "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level"
+              }
+            ],
+            "assumptions": [],
+            "confidence": "low",
+            "limitations": "Review the proposed scope against the hiring manager’s actual delivery constraints."
+          }
+        ]
+      },
+      "candidate": {
+        "ideal_profile": "Has led comparable delivery from requirements through handoff and can explain measurable impact, failure modes and trade-offs.",
+        "minimum_viable_profile": "Can demonstrate one comparable delivery contribution with clear ownership and evidence of service integration with python or an equivalent backend language.",
+        "adjacent_titles": [
+          "Applied AI Engineer",
+          "LLM Application Engineer",
+          "Backend Engineer, AI Products"
+        ],
+        "transferable_skills": [
+          "Backend API design",
+          "Search relevance testing",
+          "Workflow orchestration and observability"
+        ],
+        "industry_backgrounds": [
+          "Enterprise software",
+          "Developer tooling",
+          "Workflow automation"
+        ],
+        "source_company_categories": [
+          "B2B software teams with shipped AI workflows",
+          "Systems integrators delivering workflow automation",
+          "Search or knowledge tooling vendors"
+        ],
+        "likely_talent_pools": [
+          "Applied AI engineering groups",
+          "Backend teams with integrations or search experience",
+          "Open-source retrieval and evaluation communities"
+        ],
+        "hiring_tradeoffs": [
+          "Prioritize comparable ownership over a matching job title.",
+          "Use niche tools as differentiators when a candidate demonstrates the underlying skill.",
+          "A supported IC can broaden reach if architecture and operations already have owners."
+        ],
+        "rationale": [
+          {
+            "recommendation": "Source across adjacent titles where work evidence matches the scope.",
+            "reasoning": "Titles vary across organizations. Comparable deliverables are a stronger screening signal.",
+            "evidence": [
+              {
+                "origin": "original_request",
+                "reference_id": "request",
+                "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level"
+              }
+            ],
+            "assumptions": [],
+            "confidence": "medium",
+            "limitations": "Review the proposed scope against the hiring manager’s actual delivery constraints."
+          }
+        ]
+      },
+      "sourcing": {
+        "search_strings": [
+          {
+            "platform": "LinkedIn",
+            "query": "(\"AI Engineer\" OR \"Applied AI Engineer\" OR \"Backend Engineer\") AND (\"LLM evaluation\" OR \"agent workflows\")",
+            "purpose": "Start with adjacent role titles and core skills."
+          },
+          {
+            "platform": "General Boolean",
+            "query": "(\"tool calling\" OR \"workflow orchestration\") AND (\"evaluation\" OR \"test suite\")",
+            "purpose": "Find work examples and transferable vocabulary."
+          },
+          {
+            "platform": "Job boards",
+            "query": "(\"LLM Engineer\" OR \"AI Application Engineer\") AND (\"RAG\" OR \"API integration\")",
+            "purpose": "Find candidates using common job-board titles and filters."
+          }
+        ],
+        "sourcing_channels": [
+          "LinkedIn role keyword searches",
+          "Relevant professional groups and project communities",
+          "Recruiter referrals based on comparable deliverables"
+        ],
+        "alternative_strategies": [
+          "Run an outcome-first search using one workflow keyword and one ownership keyword.",
+          "Ask partner engineering teams for referrals based on the work sample rubric."
+        ],
+        "refinement": [
+          "Set location and work arrangement as separate filters after confirmation.",
+          "If results are sparse, remove one niche term and keep the core skill.",
+          "If results are broad, add a shipped-system or evaluation term."
+        ],
+        "keywords_and_synonyms": [
+          "LLM evaluation / evals / regression suite",
+          "agent orchestration / tool calling / workflow automation",
+          "retrieval augmented generation / RAG / search relevance"
+        ],
+        "rationale": [
+          {
+            "recommendation": "Run a broad title query and a narrower work-evidence query.",
+            "reasoning": "This captures nonstandard titles while testing whether the work vocabulary is useful.",
+            "evidence": [
+              {
+                "origin": "original_request",
+                "reference_id": "request",
+                "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level"
+              }
+            ],
+            "assumptions": [],
+            "confidence": "medium",
+            "limitations": "Review the proposed scope against the hiring manager’s actual delivery constraints."
+          }
+        ]
+      },
+      "selection": {
+        "resume_screening": [
+          {
+            "role_field": "responsibilities",
+            "role_value": "Implement a bounded workflow with explicit success and failure paths.",
+            "criterion": "Find a comparable delivered artifact and evidence of individual ownership.",
+            "rationale": "Ownership and verification matter for independent delivery."
+          },
+          {
+            "role_field": "must_have_skills",
+            "role_value": "Service integration with Python or an equivalent backend language",
+            "criterion": "Find an example demonstrating service integration with python or an equivalent backend language.",
+            "rationale": "A concrete example is stronger than a skills list."
+          }
+        ],
+        "knockout_criteria": [
+          {
+            "role_field": "must_have_skills",
+            "role_value": "Service integration with Python or an equivalent backend language",
+            "criterion": "After a structured follow-up, no example demonstrates the essential implementation capability.",
+            "rationale": "The role depends on this capability. An omission on a resume alone requires review."
+          }
+        ],
+        "screening_questions": [
+          {
+            "role_field": "responsibilities",
+            "role_value": "Implement a bounded workflow with explicit success and failure paths.",
+            "criterion": "What was your contribution and how did you verify that it met the acceptance criteria?",
+            "rationale": "Tests real ownership and practical verification."
+          }
+        ],
+        "scorecard": [
+          {
+            "role_field": "responsibilities",
+            "role_value": "Implement a bounded workflow with explicit success and failure paths.",
+            "dimension": "Relevant build experience",
+            "weight": 30,
+            "objective": "Assess comparable delivery and ownership.",
+            "evidence_to_seek": "A shipped or reviewable artifact, the candidate’s scope, trade-offs and result.",
+            "interview_question": "Walk through one comparable deliverable you owned. How did you know it worked?",
+            "strong_answer": "Names their decisions, verification and outcome with clear boundaries.",
+            "scoring_guidance": "1 = absent after probing; 3 = credible example with limited independence; 5 = direct evidence, sound trade-offs and clear verification. Use 2 or 4 for intermediate evidence."
+          },
+          {
+            "role_field": "must_have_skills",
+            "role_value": "Service integration with Python or an equivalent backend language",
+            "dimension": "Role-critical skills",
+            "weight": 25,
+            "objective": "Verify core applied capability.",
+            "evidence_to_seek": "An implementation example, a failure case and a validation method.",
+            "interview_question": "How would you verify this capability in an unfamiliar system?",
+            "strong_answer": "Explains a reproducible approach and handles realistic failures.",
+            "scoring_guidance": "1 = absent after probing; 3 = credible example with limited independence; 5 = direct evidence, sound trade-offs and clear verification. Use 2 or 4 for intermediate evidence."
+          },
+          {
+            "role_field": "business_outcome",
+            "role_value": "Deliver a workflow that handles a defined business task reliably with measurable quality and clear fallback behavior.",
+            "dimension": "Problem and domain fit",
+            "weight": 20,
+            "objective": "Connect work to the business outcome.",
+            "evidence_to_seek": "A baseline, users affected and a decision informed by the result.",
+            "interview_question": "How would you choose a first milestone and show its business impact?",
+            "strong_answer": "Connects the milestone to a measurable outcome and describes limitations.",
+            "scoring_guidance": "1 = absent after probing; 3 = credible example with limited independence; 5 = direct evidence, sound trade-offs and clear verification. Use 2 or 4 for intermediate evidence."
+          },
+          {
+            "role_field": "responsibilities",
+            "role_value": "Coordinate release criteria and handoff with the workflow owner.",
+            "dimension": "Execution and collaboration",
+            "weight": 15,
+            "objective": "Evaluate judgment, collaboration and handoff.",
+            "evidence_to_seek": "A cross-functional example with decisions, responsibilities and feedback.",
+            "interview_question": "Describe a disagreement about scope or readiness. How did you resolve it?",
+            "strong_answer": "Explains trade-offs, obtains agreement and communicates ownership.",
+            "scoring_guidance": "1 = absent after probing; 3 = credible example with limited independence; 5 = direct evidence, sound trade-offs and clear verification. Use 2 or 4 for intermediate evidence."
+          },
+          {
+            "role_field": "responsibilities",
+            "role_value": "Implement a bounded workflow with explicit success and failure paths.",
+            "dimension": "Nice-to-have capability",
+            "weight": 10,
+            "objective": "Identify useful differentiators within the role scope.",
+            "evidence_to_seek": "An optional capability that improved quality or speed.",
+            "interview_question": "Which optional technique improved a comparable deliverable, and when would you skip it?",
+            "strong_answer": "Explains the trade-off and gives evidence appropriate to the constraint.",
+            "scoring_guidance": "1 = absent after probing; 3 = credible example with limited independence; 5 = direct evidence, sound trade-offs and clear verification. Use 2 or 4 for intermediate evidence."
+          }
+        ],
+        "interview_rounds": [
+          "Recruiter calibration and evidence check",
+          "Technical work-sample review",
+          "Hiring manager and stakeholder discussion"
+        ],
+        "technical_assessment": {
+          "brief": "Using synthetic support requests and a stub tool, implement a small workflow with an evaluation set and one recoverable failure path. Time-box the exercise to 60 minutes and review it with the candidate.",
+          "deliverables": [
+            "Small implementation or design artifact",
+            "Representative tests and a short trade-off note",
+            "A short handoff and one known limitation"
+          ],
+          "rubric": [
+            {
+              "role_field": "responsibilities",
+              "role_value": "Implement a bounded workflow with explicit success and failure paths.",
+              "criterion": "Meets the agreed behavior on representative cases.",
+              "rationale": "Observable behavior provides comparable review evidence."
+            },
+            {
+              "role_field": "must_have_skills",
+              "role_value": "Reliable API integration and failure handling",
+              "criterion": "Explains verification and failure handling.",
+              "rationale": "The ability to evaluate and recover matters during delivery."
+            }
+          ]
+        },
+        "red_flags": [
+          {
+            "role_field": "responsibilities",
+            "role_value": "Implement a bounded workflow with explicit success and failure paths.",
+            "criterion": "Cannot explain verification or ownership after a fair follow-up.",
+            "rationale": "Escalate contradictory evidence and allow the candidate to clarify it."
+          }
+        ],
+        "human_review_conditions": [
+          "Conflicting evidence about responsibility or delivery.",
+          "Missing resume evidence with plausible transferable skills.",
+          "Accommodation needs or unclear assessment conditions.",
+          "Any proposed rejection or score just below a threshold."
+        ],
+        "rationale": [
+          {
+            "recommendation": "Use a short synthetic work sample and a consistent rubric.",
+            "reasoning": "The role requires evidence of delivery and failure handling across comparable work. A small sample tests those skills consistently.",
+            "evidence": [
+              {
+                "origin": "original_request",
+                "reference_id": "request",
+                "quote": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level"
+              },
+              {
+                "origin": "ai_inference",
+                "reference_id": null,
+                "quote": null
+              }
+            ],
+            "assumptions": [],
+            "confidence": "medium",
+            "limitations": "Offer reasonable accommodations and verify unclear evidence with a human reviewer."
+          }
+        ]
+      },
+      "compensation": {
+        "geography": "Location pending confirmation",
+        "seniority": "Resolve scope and level",
+        "employment_type": "Employment arrangement pending confirmation",
+        "market_positioning": "Benchmark comparable jobs after geography, ownership and employment arrangement are confirmed.",
+        "rationale": "A budget from the brief is a planning constraint. Comparable pay data is needed to advise on market positioning.",
+        "confidence": "low",
+        "assumptions": [
+          "Pay comparison requires equivalent scope, geography and compensation period."
+        ],
+        "increase_factors": [
+          "Independent architecture or delivery ownership",
+          "Production support expectations",
+          "Specialist skills with limited local supply"
+        ],
+        "decrease_factors": [
+          "Narrower delivery scope with existing architecture support",
+          "Flexibility on niche tools or domain experience"
+        ],
+        "data_needed": [
+          "Dated compensation benchmarks for the geography and level",
+          "Approved budget and currency",
+          "Base versus total compensation definition",
+          "Employment arrangement and pay period"
+        ],
+        "range": null,
+        "verification_status": "unavailable",
+        "source_provenance": "No comparable salary source or structured budget supplied."
+      }
+    }
+  }
+}

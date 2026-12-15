@@ -1,0 +1,26 @@
+[
+  {
+    "id": "vague",
+    "label": "Vague request",
+    "description": "Surface gaps in an early hiring brief.",
+    "hiring_request": {
+      "request": "We need an AI engineer to help us build agent workflows."
+    }
+  },
+  {
+    "id": "contradictory",
+    "label": "Contradictory brief",
+    "description": "Spot competing expectations on scope and level.",
+    "hiring_request": {
+      "request": "We need a junior AI engineer with eight years of experience who can independently lead enterprise AI architecture, manage a team, and work within an entry-level salary budget."
+    }
+  },
+  {
+    "id": "detailed",
+    "label": "Detailed brief",
+    "description": "See how a more specific request moves through review.",
+    "hiring_request": {
+      "request": "We need a mid-level AI application engineer in Chennai to build production RAG and agent-based workflows for enterprise customers. The candidate should have strong Python, REST API, LLM evaluation, and deployment experience."
+    }
+  }
+]

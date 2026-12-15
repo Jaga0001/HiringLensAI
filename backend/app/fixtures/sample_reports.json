@@ -1,0 +1,225 @@
+{
+  "ai": {
+    "title": "AI Application Engineer",
+    "outcome": "Deliver a workflow that handles a defined business task reliably with measurable quality and clear fallback behavior.",
+    "summary": "Build and evaluate LLM-assisted applications, integrate them with existing workflows and document failure handling for the owning team.",
+    "ownership": [
+      "Application integration and workflow behavior",
+      "Evaluation design and operational handoff"
+    ],
+    "responsibilities": [
+      "Implement a bounded workflow with explicit success and failure paths.",
+      "Build a representative evaluation set and track workflow quality.",
+      "Coordinate release criteria and handoff with the workflow owner."
+    ],
+    "must": [
+      "Service integration with Python or an equivalent backend language",
+      "Evaluation of probabilistic workflow outputs with reproducible test cases",
+      "Reliable API integration and failure handling"
+    ],
+    "good": [
+      "Retrieval quality debugging",
+      "Cost and latency optimization",
+      "Experience with human-in-the-loop approvals"
+    ],
+    "titles": [
+      "Applied AI Engineer",
+      "LLM Application Engineer",
+      "Backend Engineer, AI Products"
+    ],
+    "transfer": [
+      "Backend API design",
+      "Search relevance testing",
+      "Workflow orchestration and observability"
+    ],
+    "industries": [
+      "Enterprise software",
+      "Developer tooling",
+      "Workflow automation"
+    ],
+    "companies": [
+      "B2B software teams with shipped AI workflows",
+      "Systems integrators delivering workflow automation",
+      "Search or knowledge tooling vendors"
+    ],
+    "pools": [
+      "Applied AI engineering groups",
+      "Backend teams with integrations or search experience",
+      "Open-source retrieval and evaluation communities"
+    ],
+    "keywords": [
+      "LLM evaluation / evals / regression suite",
+      "agent orchestration / tool calling / workflow automation",
+      "retrieval augmented generation / RAG / search relevance"
+    ],
+    "query": [
+      "(\"AI Engineer\" OR \"Applied AI Engineer\" OR \"Backend Engineer\") AND (\"LLM evaluation\" OR \"agent workflows\")",
+      "(\"tool calling\" OR \"workflow orchestration\") AND (\"evaluation\" OR \"test suite\")",
+      "(\"LLM Engineer\" OR \"AI Application Engineer\") AND (\"RAG\" OR \"API integration\")"
+    ],
+    "assessment": "Using synthetic support requests and a stub tool, implement a small workflow with an evaluation set and one recoverable failure path."
+  },
+  "data": {
+    "title": "Data Engineer",
+    "outcome": "Deliver a dependable data flow that produces timely, trustworthy data for a defined business consumer.",
+    "summary": "Build and operate pipelines with explicit validation, ownership and recovery procedures.",
+    "ownership": [
+      "Pipeline reliability and validation",
+      "Interfaces with data producers and consumers"
+    ],
+    "responsibilities": [
+      "Implement an observable pipeline with safe retries.",
+      "Define data quality tests against representative input.",
+      "Agree reliability expectations with data consumers."
+    ],
+    "must": [
+      "SQL and data modeling",
+      "Pipeline orchestration and idempotent processing",
+      "Data quality validation and incident recovery"
+    ],
+    "good": [
+      "Streaming data processing",
+      "Warehouse performance tuning"
+    ],
+    "titles": [
+      "Analytics Engineer",
+      "Data Platform Engineer",
+      "ETL Developer"
+    ],
+    "transfer": [
+      "Service observability",
+      "Data modeling",
+      "Batch processing"
+    ],
+    "industries": [
+      "Analytics platforms",
+      "Enterprise software",
+      "Data-intensive services"
+    ],
+    "companies": [
+      "Data platform teams",
+      "Systems integration firms"
+    ],
+    "pools": [
+      "Data engineering groups",
+      "Analytics engineering communities"
+    ],
+    "keywords": [
+      "pipeline / ETL / ELT",
+      "data quality / validation / contracts"
+    ],
+    "query": [
+      "(\"Data Engineer\" OR \"Analytics Engineer\") AND (\"SQL\" OR \"ETL\")",
+      "(\"data pipeline\" OR \"warehouse\") AND (\"data quality\" OR \"orchestration\")",
+      "(\"Data Platform Engineer\" OR \"ETL Developer\") AND (\"pipeline\" OR \"SQL\")"
+    ],
+    "assessment": "Transform a synthetic feed into a reliable output with validation and a documented retry behavior."
+  },
+  "software": {
+    "title": "Software Engineer",
+    "outcome": "Deliver a tested application change that addresses a defined user need and can be maintained by the owning team.",
+    "summary": "Design and implement a bounded application or service change and bring it through review.",
+    "ownership": [
+      "Application behavior and change quality",
+      "Integration and handoff"
+    ],
+    "responsibilities": [
+      "Implement an application feature with clear acceptance criteria.",
+      "Verify edge cases and failure handling with repeatable tests.",
+      "Document trade-offs and coordinate handoff."
+    ],
+    "must": [
+      "Application design and debugging",
+      "Automated testing and code review",
+      "Integration and maintenance of service boundaries"
+    ],
+    "good": [
+      "Performance analysis",
+      "Release automation"
+    ],
+    "titles": [
+      "Application Engineer",
+      "Backend Engineer",
+      "Full-Stack Engineer"
+    ],
+    "transfer": [
+      "API integration",
+      "Testing and debugging",
+      "Operational support"
+    ],
+    "industries": [
+      "B2B software",
+      "Product engineering",
+      "Systems integration"
+    ],
+    "companies": [
+      "Application product teams",
+      "Teams owning business critical services"
+    ],
+    "pools": [
+      "Software engineering communities",
+      "Open-source application teams"
+    ],
+    "keywords": [
+      "application engineer / software engineer",
+      "service integration / endpoints / REST"
+    ],
+    "query": [
+      "(\"Software Engineer\" OR \"Application Engineer\") AND (\"integration\" OR \"automated testing\")",
+      "(\"API\" OR \"service integration\") AND (\"debugging\" OR \"testing\")",
+      "(\"Backend Engineer\" OR \"Full-Stack Engineer\") AND (\"REST\" OR \"application\")"
+    ],
+    "assessment": "Implement a small application behavior using a synthetic endpoint and show tests for a normal and failed request."
+  },
+  "general": {
+    "title": "Role title pending scope confirmation",
+    "outcome": "Deliver an agreed first milestone with measurable acceptance criteria and a named owner.",
+    "summary": "Use this provisional plan to clarify the role family and document what successful work would look like.",
+    "ownership": [
+      "One bounded first deliverable after role alignment",
+      "Clear decision and handoff boundaries"
+    ],
+    "responsibilities": [
+      "Turn the agreed business goal into a reviewable first deliverable.",
+      "Document assumptions, failure cases and stakeholder feedback.",
+      "Validate the deliverable against agreed acceptance criteria."
+    ],
+    "must": [
+      "Evidence of comparable work complexity",
+      "Ability to interpret acceptance criteria and verify outcomes",
+      "Clear ownership and stakeholder communication"
+    ],
+    "good": [
+      "Experience improving a similar workflow",
+      "Familiarity with comparable operating constraints"
+    ],
+    "titles": [
+      "Delivery Specialist",
+      "Implementation Specialist"
+    ],
+    "transfer": [
+      "Requirements discovery",
+      "Outcome validation",
+      "Stakeholder communication"
+    ],
+    "industries": [
+      "Industries with comparable delivery constraints"
+    ],
+    "companies": [
+      "Organizations with comparable scopes and operating models"
+    ],
+    "pools": [
+      "Role-specific groups after functional scope is confirmed"
+    ],
+    "keywords": [
+      "implementation / delivery / ownership",
+      "acceptance criteria / measurable outcomes"
+    ],
+    "query": [
+      "(\"Implementation Specialist\" OR \"Delivery Specialist\") AND (\"handoff\" OR \"delivery\")",
+      "(\"process improvement\" OR \"implementation\") AND (\"acceptance criteria\" OR \"outcomes\")",
+      "(\"Implementation Specialist\" OR \"Delivery Coordinator\") AND (\"stakeholder\" OR \"delivery\")"
+    ],
+    "assessment": "On synthetic materials, propose a first deliverable, its verification criteria and handoff. Replace this exercise with a role-specific sample once scope is known."
+  }
+}
